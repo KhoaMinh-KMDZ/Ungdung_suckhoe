@@ -3,6 +3,22 @@ PHÂN CÔNG NHIỆM VỤ – NHÓM 6
 Công nghệ: PHP / Laravel • MySQL • Laragon • Composer • Chart.js | 3 vai trò: User – Coach/PT – Admin
 Ưu tiên bàn giao hồ sơ, nhật ký tập luyện, ăn uống, nước uống và dashboard cá nhân. Giáo án miễn phí làm trước Premium. Premium và bài viết là phần mở rộng.
 
+## Thư mục làm việc
+
+Cả nhóm dùng chung một ứng dụng Laravel. Bắt đầu nhánh tính năng từ `dev` và đưa pull request về `dev` khi xong phần mình.
+
+| Thành viên | Controller và giao diện | Kiểm thử |
+| --- | --- | --- |
+| **Nguyễn Minh Khoa** | [Xác thực](app/Http/Controllers/Auth), [hồ sơ và cân nặng](app/Http/Controllers/Health), [quản lý tài khoản](resources/views/admin/users), [layout chung](resources/views/layouts), [trang lỗi](resources/views/errors) | [Xác thực và phân quyền](tests/Feature/Auth), [hồ sơ và cân nặng](tests/Feature/Health), [tính chỉ số sức khỏe](tests/Unit/Health) |
+| **Phan Thái Toàn** | [Bài tập, nhật ký và giáo án](app/Http/Controllers/Workout), [giao diện người tập](resources/views/workout), [giao diện Coach](resources/views/coach/workout-plans), [quản lý nhóm cơ](resources/views/admin/muscle-groups) và [bài tập](resources/views/admin/exercises) | [Kiểm thử tập luyện và giáo án](tests/Feature/Workout) |
+| **Vũ Tiến Thành** | [Thực phẩm, ăn uống và nước](app/Http/Controllers/Nutrition), [giao diện dinh dưỡng](resources/views/nutrition), [quản lý thực phẩm](resources/views/admin/foods), [dashboard cá nhân](resources/views/dashboard) | [Luồng dinh dưỡng và dashboard](tests/Feature/Nutrition), [tính calo và macro](tests/Unit/Nutrition) |
+
+- Khoa đặt middleware ở [`app/Http/Middleware`](app/Http/Middleware). Controller quản trị của cả nhóm nằm trong [`app/Http/Controllers/Admin`](app/Http/Controllers/Admin). Toàn đặt controller giáo án của huấn luyện viên trong [`Coach`](app/Http/Controllers/Coach). Thành đặt controller dashboard cá nhân trong [`User`](app/Http/Controllers/User).
+- Cả nhóm dùng chung [`routes`](routes), [`app/Models`](app/Models), [`app/Http/Requests`](app/Http/Requests), [`app/Policies`](app/Policies) và [`app/Services`](app/Services). Khoa đặt `HealthCalculatorService.php` và Thành đặt `NutritionService.php` trong `app/Services`.
+- Đặt migration, seeder và factory theo tính năng trong [`database`](database). Bảng `users` cần có trước các bảng tham chiếu `user_id` hoặc `coach_id`. Đặt mã JavaScript của biểu đồ ở [`resources/js`](resources/js).
+- Phần mở rộng có sẵn chỗ cho [Premium](app/Http/Controllers/Membership) và [bài viết](app/Http/Controllers/Articles), cùng giao diện [gói hội viên](resources/views/membership) và [bài viết](resources/views/articles).
+- Các file `.gitkeep` giúp Git giữ thư mục trống. Khoa ghép bộ khung Laravel vào repo rồi làm xác thực để cả nhóm có thể chạy ứng dụng và tích hợp các phần còn lại.
+
 Thành Viên 1: Nguyễn Minh Khoa – 2001240207
 Phụ trách: Khung hệ thống, Xác thực & Phân quyền, Hồ sơ sức khỏe (BMI/BMR/TDEE), Cân nặng & Admin Quản lý User
 Bảng MySQL phụ trách: users, health_profiles, weight_logs
