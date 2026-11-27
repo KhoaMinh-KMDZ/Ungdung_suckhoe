@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <rect width="400" height="260" rx="16" fill="#F3F7F4"/>
+  <circle cx="320" cy="60" r="64" fill="#E8F5EE"/>
+  <circle cx="84" cy="210" r="52" fill="#FEF3C7" fill-opacity="0.7"/>
+  <rect x="135" y="74" width="130" height="112" rx="20" fill="#FFFFFF" stroke="#D8E6DD" stroke-width="2"/>
+  <path d="M168 144L188 122L204 136L222 110L234 128" stroke="#168A5B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="176" cy="104" r="8" fill="#F59E0B"/>
+  <text x="200" y="216" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#556672">FitTrack • Hình ảnh minh họa</text>
+</svg>
