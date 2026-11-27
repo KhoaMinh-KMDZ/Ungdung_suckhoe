@@ -27,8 +27,10 @@ CREATE DATABASE IF NOT EXISTS `health_fitness_db`
 USE `health_fitness_db`;
 SET NAMES utf8mb4;
 
+DROP VIEW IF EXISTS user_workout_plan_progress;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS user_plan_day_completions, user_workout_plans, workout_plan_items, workout_plans,
+    workout_plan_days,
     workout_logs, exercises, muscle_groups, meal_logs, foods, water_logs, weight_logs, health_profiles,
     user_subscriptions, membership_plans, articles, sessions, cache, cache_locks, users, seed_days;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -181,7 +183,19 @@ CREATE TABLE workout_plans (
     CONSTRAINT fk_wp_coach FOREIGN KEY (coach_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- Toàn: Form Request kiểm tra day_number bằng required|integer|min:1|max:255.
+-- Mỗi day_number là một buổi cụ thể của toàn giáo án, kể cả khi giáo án có nhiều tuần.
+CREATE TABLE workout_plan_days (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    workout_plan_id BIGINT UNSIGNED NOT NULL,
+    day_number      TINYINT UNSIGNED NOT NULL,
+    created_at      TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_wpd_plan_day (workout_plan_id, day_number),
+    CONSTRAINT chk_wpd_day_positive CHECK (day_number > 0),
+    CONSTRAINT fk_wpd_plan FOREIGN KEY (workout_plan_id) REFERENCES workout_plans(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Toàn: dùng required|integer|min:1|max:255 và kiểm tra ngày thuộc đúng giáo án.
 CREATE TABLE workout_plan_items (
     id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     workout_plan_id  BIGINT UNSIGNED NOT NULL,
@@ -194,37 +208,59 @@ CREATE TABLE workout_plan_items (
     created_at       TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_wpi_plan_day_order (workout_plan_id, day_number, sort_order),
-    CONSTRAINT chk_wpi_day_positive CHECK (day_number > 0),
-    CONSTRAINT fk_wpi_plan FOREIGN KEY (workout_plan_id) REFERENCES workout_plans(id) ON DELETE CASCADE,
+    CONSTRAINT fk_wpi_day FOREIGN KEY (workout_plan_id, day_number)
+        REFERENCES workout_plan_days(workout_plan_id, day_number) ON DELETE CASCADE,
     CONSTRAINT fk_wpi_ex   FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- progress_percent = ROUND(số ngày đã tick / COUNT(DISTINCT day_number của giáo án) * 100).
--- Đếm các ngày trong workout_plan_items của giáo án. Nếu chưa có ngày tập thì tiến độ là 0.
+-- Giáo án đã có người theo chỉ được ẩn bằng is_active = 0 để giữ dữ liệu học viên.
+-- Đọc progress_percent từ view user_workout_plan_progress. Tiến độ được tính từ các ngày thực tế.
 CREATE TABLE user_workout_plans (
     id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id          BIGINT UNSIGNED NOT NULL,
     workout_plan_id  BIGINT UNSIGNED NOT NULL,
     started_at       DATE NOT NULL,
     status           ENUM('active','completed','cancelled') NOT NULL DEFAULT 'active',
-    progress_percent TINYINT UNSIGNED NOT NULL DEFAULT 0,
     created_at       TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uq_uwp (user_id, workout_plan_id),
-    CONSTRAINT chk_uwp_progress CHECK (progress_percent <= 100),
+    UNIQUE KEY uq_uwp_id_plan (id, workout_plan_id),
     CONSTRAINT fk_uwp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_uwp_plan FOREIGN KEY (workout_plan_id) REFERENCES workout_plans(id) ON DELETE CASCADE
+    CONSTRAINT fk_uwp_plan FOREIGN KEY (workout_plan_id) REFERENCES workout_plans(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- Bảng bổ sung (README chưa có): lưu từng ngày đã tick hoàn thành -> tính thanh tiến độ %
+-- Hai khóa ngoại ghép bảo đảm buổi được tick thuộc đúng giáo án mà học viên đã đăng ký.
 CREATE TABLE user_plan_day_completions (
     id                   BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_workout_plan_id BIGINT UNSIGNED NOT NULL,
+    workout_plan_id      BIGINT UNSIGNED NOT NULL,
     day_number           TINYINT UNSIGNED NOT NULL,
     completed_at         TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at           TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at           TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uq_upd (user_workout_plan_id, day_number),
-    CONSTRAINT fk_upd_uwp FOREIGN KEY (user_workout_plan_id) REFERENCES user_workout_plans(id) ON DELETE CASCADE
+    CONSTRAINT fk_upd_uwp FOREIGN KEY (user_workout_plan_id, workout_plan_id)
+        REFERENCES user_workout_plans(id, workout_plan_id) ON DELETE CASCADE,
+    CONSTRAINT fk_upd_day FOREIGN KEY (workout_plan_id, day_number)
+        REFERENCES workout_plan_days(workout_plan_id, day_number) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+-- progress_percent = ROUND(số buổi đã tick / tổng số buổi đã khai báo * 100).
+-- Khóa ngoại và khóa duy nhất của bảng tick giữ kết quả trong khoảng 0–100.
+CREATE SQL SECURITY INVOKER VIEW user_workout_plan_progress AS
+SELECT u.id AS user_workout_plan_id, u.user_id, u.workout_plan_id,
+       COALESCE(d.total_days, 0) AS total_days,
+       COALESCE(c.completed_days, 0) AS completed_days,
+       COALESCE(ROUND(100 * c.completed_days / NULLIF(d.total_days, 0)), 0) AS progress_percent
+FROM user_workout_plans AS u
+LEFT JOIN (
+    SELECT workout_plan_id, COUNT(*) AS total_days
+    FROM workout_plan_days GROUP BY workout_plan_id
+) AS d ON d.workout_plan_id = u.workout_plan_id
+LEFT JOIN (
+    SELECT user_workout_plan_id, COUNT(*) AS completed_days
+    FROM user_plan_day_completions GROUP BY user_workout_plan_id
+) AS c ON c.user_workout_plan_id = u.id;
 
 -- Toàn: Form Request dùng unique:membership_plans,name khi tạo gói.
 -- Khi sửa, dùng Rule::unique('membership_plans', 'name')->ignore($membershipPlan).
@@ -253,6 +289,7 @@ CREATE TABLE user_subscriptions (
     created_at          TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_us_user_status_end (user_id, status, end_date),
+    UNIQUE KEY uq_us_one_active_per_user ((CASE WHEN status = 'active' THEN user_id ELSE NULL END)),
     CONSTRAINT chk_us_dates_and_amount CHECK (end_date >= start_date AND amount >= 0),
     CONSTRAINT fk_us_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_us_plan FOREIGN KEY (membership_plan_id) REFERENCES membership_plans(id) ON DELETE RESTRICT
@@ -285,7 +322,8 @@ CREATE TABLE meal_logs (
     food_id    BIGINT UNSIGNED NOT NULL,
     log_date   DATE NOT NULL,
     meal_type  ENUM('breakfast','lunch','dinner','snack') NOT NULL,
-    quantity_g DECIMAL(7,1) NOT NULL,                -- giữ tên cột: g nếu foods.unit = '100g', ml nếu '100ml'
+    quantity_g DECIMAL(7,1) NOT NULL,                -- g hoặc ml theo unit_at_log
+    unit_at_log ENUM('100g', '100ml') NOT NULL,       -- giữ đơn vị tại thời điểm ghi món
     calories   DECIMAL(8,2) NOT NULL DEFAULT 0,       -- snapshot đã tính sẵn
     protein    DECIMAL(7,2) NOT NULL DEFAULT 0,
     carb       DECIMAL(7,2) NOT NULL DEFAULT 0,
@@ -425,11 +463,16 @@ UPDATE workout_logs AS w FORCE INDEX (PRIMARY) JOIN exercises AS e ON e.id = w.e
 SET w.calories_burned = ROUND(w.duration_minutes * e.calories_per_min, 2)
 WHERE w.id > 0;
 
--- ---------- workout_plans + items ----------
+-- ---------- workout_plans + days + items ----------
 INSERT INTO workout_plans (id, coach_id, name, description, level, duration_weeks, is_premium) VALUES
-(1,2,'Giảm mỡ cho người mới - 4 tuần','Giáo án 5 buổi/tuần dành cho người mới bắt đầu, kết hợp cardio nhẹ và bodyweight.','beginner',4,0),
-(2,3,'Tăng cơ toàn thân - 8 tuần','Chia nhóm cơ 4 buổi/tuần với tạ, dành cho người đã quen tập.','intermediate',8,1),
-(3,3,'Cardio đốt mỡ cấp tốc - 2 tuần','3 buổi cardio cường độ cao giúp tăng nhịp tim và đốt calo.','intermediate',2,0);
+(1,2,'Giảm mỡ cho người mới - 5 buổi','Lịch 1 tuần cho người mới, kết hợp cardio nhẹ và bài tập dùng trọng lượng cơ thể.','beginner',1,0),
+(2,3,'Tăng cơ toàn thân - 4 buổi','Lịch 1 tuần theo nhóm cơ với tạ, dành cho người đã quen tập.','intermediate',1,1),
+(3,3,'Cardio - 3 buổi','Lịch 1 tuần gồm ba buổi cardio.','intermediate',1,0);
+
+INSERT INTO workout_plan_days (workout_plan_id, day_number) VALUES
+(1,1),(1,2),(1,3),(1,4),(1,5),
+(2,1),(2,2),(2,3),(2,4),
+(3,1),(3,2),(3,3);
 
 INSERT INTO workout_plan_items (workout_plan_id, day_number, exercise_id, sets, reps, duration_minutes, sort_order) VALUES
 (1,1,30,NULL,NULL,20,1),(1,1,1,3,10,NULL,2),(1,1,22,3,NULL,1,3),
@@ -446,9 +489,10 @@ INSERT INTO workout_plan_items (workout_plan_id, day_number, exercise_id, sets, 
 (3,3,31,NULL,NULL,30,1);
 
 -- An đã bắt đầu giáo án 1 và hoàn thành 2/5 buổi (40%)
-INSERT INTO user_workout_plans (id, user_id, workout_plan_id, started_at, status, progress_percent) VALUES
-(1,4,1,CURDATE() - INTERVAL 3 DAY,'active',40);
-INSERT INTO user_plan_day_completions (user_workout_plan_id, day_number) VALUES (1,1),(1,2);
+INSERT INTO user_workout_plans (id, user_id, workout_plan_id, started_at, status) VALUES
+(1,4,1,CURDATE() - INTERVAL 3 DAY,'active');
+INSERT INTO user_plan_day_completions (user_workout_plan_id, workout_plan_id, day_number)
+VALUES (1,1,1),(1,1,2);
 
 -- ---------- membership_plans + subscription ----------
 INSERT INTO membership_plans (id, name, price, duration_days, description) VALUES
@@ -510,8 +554,11 @@ INSERT INTO foods (id, name, category, unit, calories, protein, carb, fat) VALUE
 (47,'Trà sữa trân châu','Đồ uống','100ml',80,0.8,16,1.5);
 
 -- ---------- meal_logs (An: 7 ngày; Bình: 2 ngày) ----------
-INSERT INTO meal_logs (user_id, food_id, log_date, meal_type, quantity_g)
-SELECT 4, 6,  CURDATE() - INTERVAL d_off DAY, 'breakfast', 50  FROM seed_days
+INSERT INTO meal_logs (user_id, food_id, log_date, meal_type, quantity_g, unit_at_log)
+SELECT s.user_id, s.food_id, s.log_date, s.meal_type, s.quantity_g, f.unit
+FROM (
+SELECT 4 AS user_id, 6 AS food_id, CURDATE() - INTERVAL d_off DAY AS log_date,
+       'breakfast' AS meal_type, 50 AS quantity_g FROM seed_days
 UNION ALL SELECT 4, 23, CURDATE() - INTERVAL d_off DAY, 'breakfast', 100 FROM seed_days
 UNION ALL SELECT 4, 19, CURDATE() - INTERVAL d_off DAY, 'breakfast', 200 FROM seed_days
 UNION ALL SELECT 4, 1,  CURDATE() - INTERVAL d_off DAY, 'lunch', 200 + (d_off % 3) * 20 FROM seed_days
@@ -526,9 +573,10 @@ UNION ALL SELECT 5, 7,  CURDATE() - INTERVAL d_off DAY, 'breakfast', 80  FROM se
 UNION ALL SELECT 5, 42, CURDATE() - INTERVAL d_off DAY, 'lunch', 300 FROM seed_days WHERE d_off < 2
 UNION ALL SELECT 5, 1,  CURDATE() - INTERVAL d_off DAY, 'dinner', 250 FROM seed_days WHERE d_off < 2
 UNION ALL SELECT 5, 12, CURDATE() - INTERVAL d_off DAY, 'dinner', 150 FROM seed_days WHERE d_off < 2
-UNION ALL SELECT 5, 39, CURDATE() - INTERVAL d_off DAY, 'snack', 30 FROM seed_days WHERE d_off < 2;
+UNION ALL SELECT 5, 39, CURDATE() - INTERVAL d_off DAY, 'snack', 30 FROM seed_days WHERE d_off < 2
+) AS s JOIN foods AS f ON f.id = s.food_id;
 
--- quantity_g dùng cùng đơn vị với foods.unit: g hoặc ml. Tính theo phần trăm của 100 g/ml.
+-- Chỉ tính snapshot khi seed. Giao diện nhật ký dùng unit_at_log để hiển thị g hoặc ml.
 UPDATE meal_logs AS m FORCE INDEX (PRIMARY) JOIN foods AS f ON f.id = m.food_id
 SET m.calories = ROUND(f.calories * m.quantity_g / 100, 2),
     m.protein  = ROUND(f.protein  * m.quantity_g / 100, 2),

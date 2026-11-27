@@ -1,6 +1,6 @@
 PHÂN CÔNG NHIỆM VỤ – NHÓM 6
 ĐỀ TÀI 5: ỨNG DỤNG THEO DÕI SỨC KHỎE VÀ TẬP LUYỆN
-Công nghệ: PHP / Laravel • MySQL • Laragon • Composer • Chart.js | 3 vai trò: User – Coach/PT – Admin
+Công nghệ: PHP / Laravel 12 • MySQL • Laragon • Composer • Chart.js | 3 vai trò: User – Coach/PT – Admin
 Ưu tiên bàn giao hồ sơ, nhật ký tập luyện, ăn uống, nước uống và dashboard cá nhân. Giáo án miễn phí làm trước Premium. Premium và bài viết là phần mở rộng.
 
 ## Thư mục làm việc
@@ -19,18 +19,26 @@ Cả nhóm dùng chung một ứng dụng Laravel. Bắt đầu nhánh tính nă
 - Phần mở rộng có sẵn chỗ cho [Premium](app/Http/Controllers/Membership) và [bài viết](app/Http/Controllers/Articles), cùng giao diện [gói hội viên](resources/views/membership) và [bài viết](resources/views/articles).
 - Các file `.gitkeep` giúp Git giữ thư mục trống. Khoa ghép bộ khung Laravel vào repo rồi làm xác thực để cả nhóm có thể chạy ứng dụng và tích hợp các phần còn lại.
 
+## Quy ước triển khai
+
+- Nhóm dùng Laravel 12. Tham khảo cách tổ chức route, controller, service và test trong `hoc-laravel`. [SQL trong repo](database/health_fitness_db.sql) là chuẩn tên bảng và tên cột. Các nhật ký dùng `log_date`, hồ sơ dùng `goal` và `water_goal_ml`, thực phẩm dùng `unit` và `carb`.
+- Môi trường demo MySQL dùng `DB_DATABASE=health_fitness_db`, `SESSION_DRIVER=database`, `CACHE_STORE=database` và `QUEUE_CONNECTION=sync`. Chỉ import SQL để tạo hoặc reset DB demo vì file có lệnh xóa bảng. Chạy `migrate` trên DB riêng do Laravel quản lý.
+- Với `RefreshDatabase`, viết migration và seeder riêng theo schema này. Tạo view sau các bảng giáo án. Với Premium, dùng chỉ mục duy nhất có điều kiện trên SQLite để mỗi người có tối đa một gói `active`. Kiểm thử thêm trên MySQL cho các ràng buộc dùng trong demo.
+- Mỗi `workout_plan_days.day_number` là một buổi của toàn giáo án. Lấy `workout_plan_id` từ lượt đăng ký đã được Policy cho phép, rồi lưu vào bảng tick. Đọc số buổi và phần trăm từ `user_workout_plan_progress`. Các mẫu là lịch một tuần, trong đó An hoàn thành 2 trên 5 buổi.
+- Dashboard chỉ truy vấn nhật ký của người đang đăng nhập và cộng từng loại theo ngày. Hiển thị `unit_at_log` cho bữa ăn cũ và giữ calo, macro đã lưu. Khi đổi món, tạo lại thông tin dinh dưỡng của dòng theo món mới.
+
 Thành Viên 1: Nguyễn Minh Khoa – 2001240207
 Phụ trách: Khung hệ thống, Xác thực & Phân quyền, Hồ sơ sức khỏe (BMI/BMR/TDEE), Cân nặng & Admin Quản lý User
 Bảng MySQL phụ trách: users, health_profiles, weight_logs
 Nhiệm vụ:
 1. Dựng khung dự án Laravel & Giao diện chung
-•	Tạo project Laravel chạy trên Laragon, cấu hình .env kết nối MySQL và chạy storage:link.
+•	Khởi tạo dự án Laravel 12 trên Laragon. Cấu hình MySQL, session/cache database và queue sync trong .env. Chạy storage:link khi thiết lập lần đầu.
 •	Tạo 3 layout dùng Blade Component: giao diện Khách/User, giao diện Coach/PT và giao diện Admin.
 •	Tạo trang lỗi riêng 403 (không có quyền) và 404 (không tìm thấy).
 •	Làm trang chủ giới thiệu (Landing Page) kèm công cụ tính thử BMI nhanh cho khách chưa đăng nhập.
 2. Xác thực (Auth) & Phân quyền 3 vai trò
-•	Làm chức năng Đăng ký, Đăng nhập (kiểm tra tài khoản đang hoạt động is_active = 1), Đăng xuất, Đổi mật khẩu.
-•	Viết Form Request Validate cho Đăng ký / Đăng nhập (email hợp lệ, không trùng, mật khẩu tối thiểu 6 ký tự).
+•	Làm đăng ký, đăng nhập, đăng xuất và đổi mật khẩu. Chỉ tài khoản có is_active = 1 được đăng nhập hoặc tiếp tục dùng phiên cũ.
+•	Tách Form Request đăng ký và đăng nhập. Kiểm tra email không trùng khi đăng ký. Khi đăng nhập, kiểm tra email và mật khẩu hợp lệ.
 •	Viết Middleware kiểm tra quyền (role:admin, role:coach) để bảo vệ các route /admin/* và /coach/*.
 3. Xây dựng Service tính chỉ số sức khỏe (Dependency Injection)
 •	Viết HealthCalculatorService tính tự động: BMI & phân loại, BMR (công thức Mifflin-St Jeor), TDEE (theo mức độ vận động) và Calo mục tiêu (Giảm cân / Giữ cân / Tăng cơ).
@@ -39,37 +47,37 @@ Nhiệm vụ:
 •	Cho User cập nhật chiều cao, cân nặng hiện tại, cân nặng mục tiêu, ngày sinh, giới tính, mức vận động, mục tiêu uống nước/ngày và upload ảnh đại diện (validate mimes:jpg,png,webp).
 •	Tự động tính và lưu lại BMI, BMR, TDEE mỗi khi User cập nhật hồ sơ.
 5. Nhật ký cân nặng & Biểu đồ biến động (User)
-•	Cho User ghi lại cân nặng theo ngày, xem lịch sử cân nặng (phân trang) và vẽ biểu đồ đường (Chart.js) so với cân nặng mục tiêu.
-•	Viết WeightLogPolicy để chặn User sửa/xóa bản ghi cân nặng của người khác.
+•	Ghi cân nặng theo ngày với updateOrCreate và rule numeric|min:20|max:300. Dùng bản ghi mới nhất để đồng bộ hồ sơ, BMI và dashboard. Khi chưa có bản ghi, lấy cân nặng nhập trong hồ sơ.
+•	Viết WeightLogPolicy để chỉ chủ tài khoản được xem, sửa hoặc xóa nhật ký cân nặng. Danh sách chỉ lấy dữ liệu của người đang đăng nhập.
 6. Trang Admin: Quản lý Tài khoản & Thống kê tổng quan
-•	Dashboard Admin hiển thị tổng User, tổng Coach và tổng lượt tập (dùng Cache::remember). Thêm số gói Premium đang hoạt động khi có phần nâng cấp.
+•	Dashboard Admin hiển thị tổng User, số Coach và số lượt ghi bài tập (Cache::remember). Thêm số gói Premium còn hiệu lực khi triển khai phần mở rộng.
 •	Quản lý tài khoản: tìm kiếm theo tên/email, lọc theo vai trò, phân trang, khóa/mở tài khoản, cấp hoặc thu hồi quyền Coach/PT.
 
 
 Thành Viên 2: Phan Thái Toàn – 2001240505
 Phụ trách: Thư viện bài tập, Nhật ký tập luyện, Giáo án mẫu (Coach/PT) & Gói hội viên Premium
-Bảng MySQL phụ trách: muscle_groups, exercises, workout_logs, workout_plans, workout_plan_items, user_workout_plans, membership_plans, user_subscriptions
+Bảng MySQL phụ trách: muscle_groups, exercises, workout_logs, workout_plans, workout_plan_days, workout_plan_items, user_workout_plans, user_plan_day_completions, membership_plans, user_subscriptions
 Nhiệm vụ:
 1. Tạo Migration, Model & Seeder kho bài tập, gói hội viên
-•	Viết Migration, Model và quan hệ Eloquent cho 6 bảng tập luyện. Bổ sung 2 bảng hội viên khi triển khai Premium.
-•	Seed 7 nhóm cơ và 30+ bài tập mẫu kèm ảnh, calo/phút. Khi triển khai Premium, seed 3 gói Free, Premium Tháng và Premium Năm.
+•	Viết migration và Model cho 8 bảng tập luyện. Tạo view đọc tiến độ. Bổ sung 2 bảng hội viên khi triển khai Premium.
+•	Seed 8 nhóm và 36 bài tập mẫu kèm calo/phút. Hiện ảnh mặc định khi dữ liệu chưa có ảnh. Khi triển khai Premium, seed ba gói Free, Premium Tháng và Premium Năm.
 2. Trang Admin: CRUD Nhóm cơ & Thư viện bài tập
 •	Thêm, sửa, xóa/ẩn Nhóm cơ và Bài tập (tên, nhóm cơ, độ khó, dụng cụ, calo/phút, link video, hướng dẫn, upload ảnh đúng rule mimes).
 •	Có Form Request Validate, tìm kiếm theo tên, lọc theo nhóm cơ/độ khó, phân trang.
-•	Nếu bài tập đã có trong nhật ký tập của User thì chuyển is_active = 0 (ẩn) thay vì xóa cứng để tránh lỗi khóa ngoại.
+•	Ẩn bài tập bằng is_active = 0 khi bài đã được dùng trong nhật ký hoặc giáo án để giữ lịch sử.
 3. Tra cứu bài tập & Nhật ký tập luyện (User)
 •	Trang Thư viện bài tập cho Khách/User xem, tìm kiếm, lọc theo nhóm cơ và độ khó.
 •	Nhật ký tập luyện: User chọn bài tập, nhập số phút / số hiệp / số lần → tự động tính calo đốt cháy (phút × calo/phút).
 •	Xem lịch sử tập theo ngày/tuần, thống kê tổng phút tập & tổng calo đốt; viết WorkoutLogPolicy bảo vệ dữ liệu cá nhân.
 4. Trang Coach/PT: Tạo & Quản lý Giáo án mẫu (Workout Plans)
-•	Coach tạo, sửa và quản lý giáo án của mình, gồm tên, trình độ, số tuần, ảnh bìa và bài tập cho từng ngày. Thêm nhãn Premium khi có phần nâng cấp.
+•	Coach quản lý giáo án của mình, gồm tên, trình độ, số tuần, ảnh bìa và các buổi được đánh số xuyên suốt giáo án. Ẩn giáo án đã có người theo. Giữ lịch của giáo án đang có học viên.
 •	Coach xem người đăng ký và tiến độ trong giáo án của mình. Hồ sơ sức khỏe và nhật ký cá nhân chỉ dành cho chủ tài khoản.
 5. Đăng ký & Theo dõi tiến độ Giáo án (User)
 •	User xem và lọc giáo án theo trình độ. Khi mở Premium, kiểm tra gói còn hạn ở máy chủ trước khi cho xem nội dung hoặc bắt đầu giáo án Premium.
-•	User nhấn 'Bắt đầu tập' và tick hoàn thành từng ngày tập để cập nhật thanh tiến độ (%).
+•	User bắt đầu giáo án và tick buổi thuộc lượt đăng ký của mình. Đọc progress_percent từ user_workout_plan_progress, tính theo số buổi đã tick trên số buổi của toàn giáo án.
 6. Nâng cấp gói hội viên Premium (phần mở rộng)
 •	Hiển thị bảng so sánh gói Free / Premium và mô phỏng thanh toán nâng cấp gói.
-•	Dùng DB::transaction() khi kích hoạt gói: tắt gói cũ (nếu có), tạo bản ghi đăng ký mới (ngày bắt đầu, ngày hết hạn, mã giao dịch).
+•	Khi kích hoạt gói, khóa dòng User trong DB::transaction(), kết thúc gói cũ rồi lưu gói mới. Kiểm tra trạng thái active cùng ngày bắt đầu và ngày hết hạn khi mở quyền.
 •	Hiển thị lịch sử đăng ký gói cho User và trang quản lý gói hội viên cho Admin.
 
 
@@ -82,18 +90,18 @@ Nhiệm vụ:
 •	Viết Migration, Model và quan hệ Eloquent cho thực phẩm, nhật ký ăn uống và uống nước. Tạo bảng bài viết khi triển khai phần mở rộng.
 •	Seed 40+ món ăn mẫu kèm calo, protein, carb và fat. Thêm bài viết mẫu khi triển khai chuyên mục bài viết.
 2. Trang Admin: CRUD Thư viện thực phẩm
-•	Thêm, sửa, ẩn/xóa món ăn (tên, nhóm thực phẩm, đơn vị/100g, calo, protein, carb, fat, upload ảnh).
+•	Thêm, sửa, ẩn hoặc xóa món ăn. Lưu calo, protein, carb và fat theo đơn vị 100g hoặc 100ml, kèm nhóm thực phẩm và ảnh.
 •	Có Form Request Validate (chỉ số dinh dưỡng >= 0, ảnh đúng mimes), tìm kiếm, lọc theo nhóm và phân trang.
 •	Chuyển is_active = 0 nếu món ăn đã được ghi trong nhật ký bữa ăn của User.
 3. Nhật ký ăn uống & Tính Calo / Macro hằng ngày (User)
 •	Viết NutritionService (DI) cộng tổng Calo, Protein, Carb, Fat theo từng bữa (Sáng / Trưa / Tối / Phụ) và cả ngày.
-•	Cho User chọn ngày, món ăn và nhập khối lượng/khẩu phần. Tự tính dinh dưỡng và so sánh calo đã nạp với calo mục tiêu lấy từ HealthCalculatorService theo hồ sơ.
-•	Viết MealLogPolicy chặn sửa/xóa bữa ăn của người khác.
+•	Cho User chọn ngày, món ăn và nhập g hoặc ml. Lưu unit_at_log cùng calo và macro lúc ghi. Đọc đơn vị từ nhật ký khi hiển thị, rồi so sánh với calo mục tiêu theo hồ sơ.
+•	Viết Policy cho nhật ký ăn uống và nước. Chỉ chủ tài khoản được đọc, sửa hoặc xóa bản ghi của mình.
 4. Theo dõi uống nước hằng ngày (User)
 •	Giao diện bấm thêm nhanh (+200ml, +250ml, +500ml hoặc nhập tay) theo ngày, cho phép xóa nếu bấm nhầm.
 •	Hiển thị thanh tiến độ % so với mục tiêu uống nước trong hồ sơ (mặc định 2000ml/ngày).
 5. Dashboard Cá nhân (Biểu đồ) & Chuyên mục Bài viết
-•	Trang Dashboard tổng hợp cho User (dùng Eager Loading with() tối ưu truy vấn): hiển thị thẻ chỉ số hôm nay (BMI, Calo nạp / Mục tiêu, Calo đốt, Nước uống) và biểu đồ 7 ngày gần nhất bằng Chart.js.
+•	Dashboard hiển thị cân nặng, calo nạp trên mục tiêu, calo tập và nước trên mục tiêu. Dùng Chart.js cho 7 ngày gần nhất. User chưa có hồ sơ thấy nút Thiết lập hồ sơ.
 •	Phần mở rộng bài viết. Coach/Admin đăng và sửa bài, gồm ảnh đại diện. Khách/User đọc, tìm kiếm và lọc theo chuyên mục.
 6. Viết Kiểm thử tự động (PHPUnit Testing)
 •	Cấu hình PHPUnit dùng SQLite in-memory và chuẩn bị RefreshDatabase cùng factory dùng chung.
@@ -101,7 +109,7 @@ Nhiệm vụ:
 •	Chạy php artisan test sau khi ghép code. Trao đổi với chủ module để sửa các test chưa đạt.
 Lưu ý chung khi làm nhóm:
 •	Git: Dùng nhánh main (bản chạy ổn định) và dev (ghép code). Mỗi người code trên nhánh riêng (feat/khoa-..., feat/toan-..., feat/thanh-...) rồi merge vào dev.
-•	Sau khi pull, chạy composer install nếu composer.lock đổi và php artisan migrate để giữ dữ liệu. Chạy php artisan storage:link khi thiết lập lần đầu. Chỉ dùng migrate:fresh --seed để reset database mẫu.
+•	Dùng SQL để khởi tạo hoặc reset riêng DB demo. Chạy migration trên DB do Laravel quản lý, gồm SQLite in-memory cho test. Sau khi pull, chạy composer install nếu composer.lock thay đổi.
 •	Dùng Form Request cho phần nhập liệu, middleware cho trang quản trị và Policy cho nhật ký cá nhân. Chỉ chủ tài khoản được truy cập nhật ký của mình.
 •	Kiểm thử theo module. Khoa viết test đăng nhập, phân quyền, HealthCalculatorService và cân nặng. Toàn viết test bài tập, nhật ký tập và giáo án. Thành kiểm thử phần mình và chạy bộ test chung.
 •	Khi ghép code, Khoa chia sẻ quy ước route, bảng users và layout chung. Khoa và Toàn thống nhất dữ liệu hồ sơ, nhật ký tập để Thành đưa vào dashboard.
