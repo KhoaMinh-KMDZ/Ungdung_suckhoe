@@ -1,0 +1,940 @@
+/* ==========================================================================
+   FitTrack Design System — Nhóm 6, Đề tài 5 (Phần Nguyễn Minh Khoa)
+   Bootstrap 5.3 + Be Vietnam Pro | Light Wellness Theme
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --ft-bg: #faf9f6;
+  --ft-surface: #f2f5f2;
+  --ft-card: #ffffff;
+  --ft-border: #e3e8e2;
+  --ft-border-strong: #cdd7cd;
+
+  --ft-ink: #16242e;
+  --ft-ink-soft: #334654;
+  --ft-muted: #5b6d79;
+
+  --ft-primary: #168a5b;
+  --ft-primary-hover: #117049;
+  --ft-primary-soft: #e7f5ee;
+  --ft-primary-ring: rgba(22, 138, 91, 0.25);
+
+  --ft-teal: #0f766e;
+  --ft-teal-soft: #e6f4f2;
+
+  --ft-amber: #c96f0b;
+  --ft-amber-soft: #fef3e2;
+
+  --ft-danger: #c83e3e;
+  --ft-danger-soft: #fdecec;
+
+  --ft-radius-sm: 10px;
+  --ft-radius: 16px;
+  --ft-radius-lg: 22px;
+  --ft-shadow-xs: 0 1px 2px rgba(22, 36, 46, 0.04);
+  --ft-shadow-sm: 0 6px 20px rgba(22, 36, 46, 0.06);
+  --ft-shadow-md: 0 14px 36px rgba(22, 36, 46, 0.09);
+
+  --ft-sidebar-w: 284px;
+  --ft-topbar-h: 66px;
+
+  /* Bootstrap variable alignment */
+  --bs-body-font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-body-bg: var(--ft-bg);
+  --bs-body-color: var(--ft-ink);
+  --bs-primary: var(--ft-primary);
+  --bs-primary-rgb: 22, 138, 91;
+  --bs-link-color: var(--ft-primary);
+  --bs-link-hover-color: var(--ft-primary-hover);
+  --bs-border-color: var(--ft-border);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--ft-bg);
+  color: var(--ft-ink);
+  font-family: var(--bs-body-font-family);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ft-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-text-wrap {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 3px solid var(--ft-primary-ring);
+  outline-offset: 2px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ft-primary);
+  box-shadow: 0 0 0 0.22rem var(--ft-primary-ring);
+}
+
+/* Keyboard-accessible file chooser wrapper */
+.ft-file-upload-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.ft-file-upload-wrap:focus-within .ft-file-upload-label {
+  outline: 3px solid var(--ft-primary-ring);
+  outline-offset: 2px;
+  border-color: var(--ft-primary);
+  color: var(--ft-primary);
+}
+
+/* Buttons */
+.btn {
+  border-radius: var(--ft-radius-sm);
+  font-weight: 600;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.btn-ft-primary {
+  background-color: var(--ft-primary);
+  border: 1px solid var(--ft-primary);
+  color: #ffffff;
+}
+
+.btn-ft-primary:hover:not(:disabled),
+.btn-ft-primary:focus-visible:not(:disabled) {
+  background-color: var(--ft-primary-hover);
+  border-color: var(--ft-primary-hover);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(22, 138, 91, 0.22);
+  transform: translateY(-1px);
+}
+
+.btn-ft-soft {
+  background-color: var(--ft-primary-soft);
+  border: 1px solid transparent;
+  color: var(--ft-primary);
+}
+
+.btn-ft-soft:hover:not(:disabled) {
+  background-color: #d6eedf;
+  color: var(--ft-primary-hover);
+}
+
+.btn-ft-outline {
+  background-color: var(--ft-card);
+  border: 1px solid var(--ft-border-strong);
+  color: var(--ft-ink);
+}
+
+.btn-ft-outline:hover:not(:disabled) {
+  background-color: var(--ft-surface);
+  border-color: var(--ft-primary);
+  color: var(--ft-primary);
+}
+
+.btn-ft-danger-soft {
+  background-color: var(--ft-danger-soft);
+  border: 1px solid rgba(200, 62, 62, 0.2);
+  color: var(--ft-danger);
+}
+
+.btn-ft-danger-soft:hover:not(:disabled) {
+  background-color: var(--ft-danger);
+  border-color: var(--ft-danger);
+  color: #ffffff;
+}
+
+/* Goal radio checked visual feedback */
+.btn-check:checked + .btn-ft-outline {
+  background-color: var(--ft-primary-soft);
+  border-color: var(--ft-primary);
+  color: var(--ft-primary-hover);
+}
+
+.btn-check:focus-visible + .btn-ft-outline {
+  outline: 3px solid var(--ft-primary-ring);
+  outline-offset: 2px;
+}
+
+/* Stable button width during submission */
+.btn .btn-spinner {
+  display: none;
+}
+
+.btn.is-submitting {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.btn.is-submitting .btn-label {
+  visibility: hidden;
+}
+
+.btn.is-submitting .btn-spinner {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+/* Pending backend integration notice */
+.ft-pending-banner {
+  background-color: var(--ft-amber-soft);
+  border: 1px dashed rgba(201, 111, 11, 0.45);
+  color: #8a4b06;
+  border-radius: 12px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* Cards */
+.ft-card {
+  background-color: var(--ft-card);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-radius);
+  box-shadow: var(--ft-shadow-xs);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ft-card-hover:hover {
+  box-shadow: var(--ft-shadow-sm);
+  border-color: var(--ft-border-strong);
+}
+
+/* ==========================================================================
+   Public Navbar & Role App Shell
+   ========================================================================== */
+.ft-public-nav {
+  background-color: rgba(250, 249, 246, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ft-border);
+  min-height: var(--ft-topbar-h);
+}
+
+.ft-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  text-decoration: none;
+  color: var(--ft-ink);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ft-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #168a5b 0%, #0f766e 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(22, 138, 91, 0.22);
+  flex-shrink: 0;
+}
+
+.ft-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.ft-sidebar {
+  width: var(--ft-sidebar-w);
+  flex-shrink: 0;
+  background-color: var(--ft-card);
+  border-right: 1px solid var(--ft-border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 1020;
+}
+
+.ft-sidebar-section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ft-muted);
+  padding: 0.9rem 0.9rem 0.35rem;
+}
+
+.ft-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.56rem 0.72rem;
+  border-radius: 12px;
+  color: var(--ft-ink-soft);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.ft-nav-link:hover {
+  background-color: var(--ft-surface);
+  color: var(--ft-ink);
+}
+
+.ft-nav-link.is-active {
+  background-color: var(--ft-primary-soft);
+  color: var(--ft-primary);
+  font-weight: 600;
+}
+
+.ft-nav-link.is-disabled {
+  color: var(--ft-muted);
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.ft-nav-link.is-disabled:hover {
+  background-color: transparent;
+  color: var(--ft-muted);
+}
+
+.ft-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ft-topbar {
+  min-height: var(--ft-topbar-h);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ft-border);
+  position: sticky;
+  top: 0;
+  z-index: 1010;
+}
+
+.ft-content {
+  flex: 1;
+  padding: 1.5rem 1.75rem 2.5rem;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 991.98px) {
+  .ft-sidebar.d-lg-flex {
+    display: none !important;
+  }
+  .ft-content {
+    padding: 1.1rem 0.95rem 2rem;
+  }
+}
+
+/* Role & Status Pills */
+.ft-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.ft-badge-success {
+  background-color: var(--ft-primary-soft);
+  color: var(--ft-primary);
+}
+
+.ft-badge-teal {
+  background-color: var(--ft-teal-soft);
+  color: var(--ft-teal);
+}
+
+.ft-badge-warning {
+  background-color: var(--ft-amber-soft);
+  color: var(--ft-amber);
+}
+
+.ft-badge-danger {
+  background-color: var(--ft-danger-soft);
+  color: var(--ft-danger);
+}
+
+.ft-badge-neutral {
+  background-color: var(--ft-surface);
+  color: var(--ft-ink-soft);
+}
+
+/* ==========================================================================
+   Stat Cards (Zero clipping across 390 / 768 / 1440px)
+   ========================================================================== */
+.ft-stat-card {
+  background-color: var(--ft-card);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-radius);
+  padding: 1.1rem 1.2rem;
+  height: 100%;
+  min-width: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ft-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ft-shadow-sm);
+}
+
+.ft-stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.ft-stat-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ft-stat-unit {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ft-muted);
+  margin-left: 0.25rem;
+  letter-spacing: 0;
+}
+
+@media (max-width: 575.98px) {
+  .ft-stat-card {
+    padding: 0.95rem 1rem;
+  }
+  .ft-stat-value {
+    font-size: 1.3rem;
+  }
+  .ft-stat-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 0.98rem;
+  }
+}
+
+/* ==========================================================================
+   Landing Page Hero & Progressive Scroll Reveal
+   ========================================================================== */
+.ft-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 3.5rem 0 4rem;
+}
+
+.ft-hero-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(55px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.65;
+  animation: ftFloat 11s ease-in-out infinite alternate;
+}
+
+.ft-hero-blob--one {
+  width: 380px;
+  height: 380px;
+  top: -110px;
+  right: -70px;
+  background: radial-gradient(circle, rgba(22, 138, 91, 0.24), transparent 70%);
+}
+
+.ft-hero-blob--two {
+  width: 300px;
+  height: 300px;
+  bottom: -90px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.18), transparent 70%);
+  animation-delay: -4s;
+}
+
+@keyframes ftFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(16px, -18px, 0) scale(1.06); }
+}
+
+.ft-hero-media {
+  position: relative;
+  border-radius: var(--ft-radius-lg);
+  background: linear-gradient(145deg, #eef7f2 0%, #faf9f6 100%);
+  border: 1px solid var(--ft-border);
+  padding: 0.75rem;
+  box-shadow: var(--ft-shadow-md);
+}
+
+.ft-hero-media img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+}
+
+.ft-hero-float-card {
+  position: absolute;
+  left: -14px;
+  bottom: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--ft-border);
+  border-radius: 16px;
+  padding: 0.85rem 1rem;
+  box-shadow: var(--ft-shadow-md);
+  min-width: 215px;
+}
+
+@media (max-width: 767.98px) {
+  .ft-hero {
+    padding: 1.75rem 0 2.25rem;
+  }
+  .ft-hero-float-card {
+    position: static;
+    margin-top: 0.75rem;
+    min-width: 0;
+  }
+}
+
+.ft-sparkline-path {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: ftDrawLine 1.4s ease-out 0.25s forwards;
+}
+
+@keyframes ftDrawLine {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Progressive scroll reveal: ALWAYS readable by default even before JS runs */
+.ft-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.ft-reveal.ft-reveal-init {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.ft-reveal.ft-reveal-init.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ft-delay-1 { transition-delay: 0.08s; }
+.ft-delay-2 { transition-delay: 0.16s; }
+.ft-delay-3 { transition-delay: 0.24s; }
+
+/* Step connector */
+.ft-step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--ft-primary-soft);
+  color: var(--ft-primary);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* BMI scale bar */
+.ft-bmi-scale {
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background-color: var(--ft-surface);
+}
+
+.ft-bmi-scale span {
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   Auth Pages
+   ========================================================================== */
+.ft-auth-wrap {
+  min-height: calc(100vh - var(--ft-topbar-h));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.ft-auth-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--ft-card);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-radius-lg);
+  box-shadow: var(--ft-shadow-md);
+  padding: 2rem;
+}
+
+@media (max-width: 575.98px) {
+  .ft-auth-card {
+    padding: 1.35rem;
+  }
+}
+
+/* Avatar uploader */
+.ft-avatar-preview {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--ft-primary-soft);
+  background-color: var(--ft-surface);
+}
+
+.ft-avatar-sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--ft-border);
+  background-color: var(--ft-surface);
+  flex-shrink: 0;
+}
+
+/* Desktop sticky helper (disabled below lg to prevent overlap) */
+@media (min-width: 992px) {
+  .ft-sticky-lg {
+    position: sticky;
+    top: 86px;
+  }
+}
+
+/* ==========================================================================
+   Responsive Data Tables (Desktop table -> Mobile stacked cards)
+   Handles long names, emails, notes and buttons cleanly at 390 / 768 / 1440px
+   ========================================================================== */
+.ft-table {
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.ft-table thead th {
+  background-color: var(--ft-surface);
+  color: var(--ft-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--ft-border);
+  padding: 0.8rem 0.9rem;
+  white-space: nowrap;
+}
+
+.ft-table tbody td {
+  padding: 0.85rem 0.85rem;
+  border-bottom: 1px solid var(--ft-border);
+  font-size: 0.89rem;
+}
+
+.ft-nowrap {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.ft-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ft-note-cell {
+  max-width: 300px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+.ft-email-cell {
+  max-width: 240px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 767.98px) {
+  .ft-table-responsive-cards thead {
+    display: none;
+  }
+
+  .ft-table-responsive-cards,
+  .ft-table-responsive-cards tbody,
+  .ft-table-responsive-cards tr,
+  .ft-table-responsive-cards td {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .ft-table-responsive-cards tr {
+    background-color: var(--ft-card);
+    border: 1px solid var(--ft-border);
+    border-radius: 14px;
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .ft-table-responsive-cards tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px dashed var(--ft-border);
+    text-align: right;
+  }
+
+  /* Stack long text cells (notes, emails, actions) cleanly on narrow screens */
+  .ft-table-responsive-cards tbody td.ft-cell-stack {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .ft-table-responsive-cards tbody td:last-child {
+    border-bottom: 0;
+    padding-top: 0.65rem;
+  }
+
+  .ft-table-responsive-cards tbody td::before {
+    content: attr(data-label);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ft-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .ft-note-cell,
+  .ft-email-cell {
+    max-width: 100%;
+  }
+}
+
+/* Alerts & Modals entrance */
+.ft-alert {
+  border-radius: 14px;
+  border: 1px solid transparent;
+  padding: 0.85rem 1rem;
+  animation: ftFadeSlide 0.22s ease-out;
+  overflow-wrap: anywhere;
+}
+
+.ft-alert-success {
+  background-color: var(--ft-primary-soft);
+  border-color: rgba(22, 138, 91, 0.24);
+  color: #0e583a;
+}
+
+.ft-alert-danger {
+  background-color: var(--ft-danger-soft);
+  border-color: rgba(200, 62, 62, 0.24);
+  color: #8f2323;
+}
+
+.ft-alert-warning {
+  background-color: var(--ft-amber-soft);
+  border-color: rgba(201, 111, 11, 0.24);
+  color: #8a4b06;
+}
+
+.ft-alert-info {
+  background-color: var(--ft-teal-soft);
+  border-color: rgba(15, 118, 110, 0.24);
+  color: #0b534d;
+}
+
+@keyframes ftFadeSlide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Chart container */
+.ft-chart-box {
+  position: relative;
+  height: 290px;
+  width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .ft-chart-box {
+    height: 230px;
+  }
+}
+
+/* Empty state */
+.ft-empty {
+  text-align: center;
+  padding: 2rem 1.2rem;
+  border: 1px dashed var(--ft-border-strong);
+  border-radius: var(--ft-radius);
+  background-color: rgba(242, 245, 242, 0.55);
+}
+
+/* Edit mode highlight on Weight Logs form */
+.ft-card-editing {
+  border-color: var(--ft-teal);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12), var(--ft-shadow-sm);
+}
+
+/* Vietnamese FitTrack Pagination */
+.ft-pagination-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.ft-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ft-pagination .page-link {
+  border-radius: 10px !important;
+  border: 1px solid var(--ft-border-strong);
+  background-color: var(--ft-card);
+  color: var(--ft-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.42rem 0.78rem;
+  line-height: 1.3;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.ft-pagination .page-link:hover {
+  background-color: var(--ft-primary-soft);
+  border-color: var(--ft-primary);
+  color: var(--ft-primary);
+}
+
+.ft-pagination .page-link:focus-visible {
+  box-shadow: 0 0 0 0.22rem var(--ft-primary-ring);
+  outline: none;
+}
+
+.ft-pagination .page-item.active .page-link {
+  background-color: var(--ft-primary);
+  border-color: var(--ft-primary);
+  color: #ffffff;
+}
+
+.ft-pagination .page-item.disabled .page-link {
+  background-color: var(--ft-surface);
+  border-color: var(--ft-border);
+  color: var(--ft-muted);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+@media (max-width: 575.98px) {
+  .ft-pagination-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ft-pagination-info {
+    text-align: center;
+  }
+  .ft-pagination {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .ft-pagination .page-item {
+    flex: 1 1 auto;
+  }
+  .ft-pagination .page-link {
+    width: 100%;
+    text-align: center;
+    padding: 0.5rem 0.7rem;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ft-hero-blob,
+  .ft-sparkline-path,
+  .ft-alert {
+    animation: none !important;
+  }
+  .ft-sparkline-path {
+    stroke-dashoffset: 0;
+  }
+  .ft-reveal,
+  .ft-reveal.ft-reveal-init {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .btn,
+  .ft-stat-card,
+  .ft-nav-link {
+    transition: none !important;
+  }
+}

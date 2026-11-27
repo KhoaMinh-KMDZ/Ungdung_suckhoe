@@ -1,0 +1,97 @@
+@extends('layouts.base')
+
+@section('body')
+@php
+    $user = auth()->user();
+    $avatarUrl = ($user && !empty($user->avatar))
+        ? asset('storage/' . ltrim($user->avatar, '/'))
+        : asset('images/avatar-default.svg');
+    $hasLogoutRoute = \Illuminate\Support\Facades\Route::has('logout');
+    $logoutRoute = $hasLogoutRoute ? route('logout') : '#';
+@endphp
+
+<div class="ft-shell">
+    {{-- Desktop Admin Sidebar --}}
+    <aside class="ft-sidebar d-none d-lg-flex p-3" aria-label="Menu Quản trị viên">
+        <div class="px-2 pb-3 mb-2 border-bottom">
+            <x-brand-logo subtitle="Quản trị hệ thống" />
+        </div>
+
+        <nav class="flex-grow-1 d-flex flex-column gap-1">
+            @include('layouts.partials.admin-nav')
+        </nav>
+
+        <div class="pt-3 mt-3 border-top">
+            @if ($user)
+                <div class="d-flex align-items-center gap-2 px-2 mb-2">
+                    <img src="{{ $avatarUrl }}"
+                         alt="Ảnh đại diện {{ $user->name }}"
+                         onerror="this.src='{{ asset('images/avatar-default.svg') }}'"
+                         class="ft-avatar-sm">
+                    <div class="min-w-0">
+                        <div class="fw-semibold small text-truncate">{{ $user->name }}</div>
+                        <x-status-badge type="admin" class="mt-1" />
+                    </div>
+                </div>
+            @endif
+            <form method="POST" action="{{ $logoutRoute }}" class="m-0">
+                @csrf
+                <button type="submit"
+                        class="btn btn-ft-outline btn-sm w-100"
+                        @disabled(!$hasLogoutRoute)
+                        @if(!$hasLogoutRoute) data-pending-submit="1" aria-disabled="true" title="Chức năng đang chờ tích hợp" @endif>
+                    <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>{{ $hasLogoutRoute ? 'Đăng xuất' : 'Đăng xuất (Chờ tích hợp)' }}
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    {{-- Mobile Admin Offcanvas --}}
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="ftAdminOffcanvas" aria-labelledby="ftAdminOffcanvasLabel" style="max-width: 290px;">
+        <div class="offcanvas-header border-bottom">
+            <div id="ftAdminOffcanvasLabel"><x-brand-logo subtitle="Quản trị viên" /></div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng menu"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between p-3">
+            <nav class="d-flex flex-column gap-1">
+                @include('layouts.partials.admin-nav')
+            </nav>
+            <div class="pt-3 mt-3 border-top">
+                <form method="POST" action="{{ $logoutRoute }}" class="m-0">
+                    @csrf
+                    <button type="submit"
+                            class="btn btn-ft-outline btn-sm w-100"
+                            @disabled(!$hasLogoutRoute)
+                            @if(!$hasLogoutRoute) data-pending-submit="1" aria-disabled="true" title="Chức năng đang chờ tích hợp" @endif>
+                        <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>{{ $hasLogoutRoute ? 'Đăng xuất' : 'Đăng xuất (Chờ tích hợp)' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- Admin Main Area --}}
+    <div class="ft-main">
+        <header class="ft-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <button class="btn btn-ft-outline btn-sm d-lg-none" type="button"
+                        data-bs-toggle="offcanvas" data-bs-target="#ftAdminOffcanvas"
+                        aria-controls="ftAdminOffcanvas" aria-label="Mở menu quản trị">
+                    <i class="bi bi-list fs-5" aria-hidden="true"></i>
+                </button>
+                <h1 class="h6 fw-bold mb-0 text-truncate">@yield('page_title', 'Quản trị FitTrack')</h1>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                @yield('topbar_actions')
+                <x-status-badge type="admin" class="d-none d-sm-inline-flex" />
+            </div>
+        </header>
+
+        <main class="ft-content">
+            <x-flash-alert />
+            @yield('content')
+        </main>
+    </div>
+</div>
+@endsection
