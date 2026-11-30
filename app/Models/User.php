@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Services\AdminDashboardStats;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Cache;
 
 class User extends Authenticatable
 {
@@ -58,6 +60,23 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Mass update qua query builder không phát sự kiện Eloquent.
+        static::created(self::invalidateAccountStatistics(...));
+        static::deleted(self::invalidateAccountStatistics(...));
+        static::updated(function (self $user): void {
+            if ($user->wasChanged('role')) {
+                self::invalidateAccountStatistics($user);
+            }
+        });
+    }
+
+    private static function invalidateAccountStatistics(self $user): void
+    {
+        $user->getConnection()->afterCommit(fn () => Cache::forget(AdminDashboardStats::ACCOUNTS_CACHE_KEY));
     }
 
     public function healthProfile(): HasOne

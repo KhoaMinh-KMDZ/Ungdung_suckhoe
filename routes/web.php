@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Health\HealthProfileController;
 use App\Http\Controllers\Health\WeightLogController;
@@ -24,4 +26,12 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/health/weights', [WeightLogController::class, 'index'])->name('health.weights.index');
     Route::post('/health/weights', [WeightLogController::class, 'store'])->name('health.weights.store');
     Route::delete('/health/weights/{weightLog}', [WeightLogController::class, 'destroy'])->name('health.weights.destroy');
+});
+
+// Dashboard và tài khoản (Khoa).
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function (): void {
+    Route::get('/', AdminDashboardController::class)->name('dashboard');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('users.toggle-status');
+    Route::patch('/users/{user}/toggle-role', [AdminUserController::class, 'toggleRole'])->name('users.toggle-role');
 });
