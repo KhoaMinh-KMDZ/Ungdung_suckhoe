@@ -7,6 +7,7 @@ use App\Http\Controllers\Health\HealthProfileController;
 use App\Http\Controllers\Health\WeightLogController;
 use Illuminate\Support\Facades\Route;
 
+// Trang chủ và xác thực khách (Khoa).
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware('guest')->group(function (): void {
@@ -16,6 +17,7 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 });
 
+// Phiên đăng nhập, hồ sơ và cân nặng (Khoa).
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::view('/password/change', 'auth.change-password')->name('password.change');
@@ -35,3 +37,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::patch('/users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('users.toggle-status');
     Route::patch('/users/{user}/toggle-role', [AdminUserController::class, 'toggleRole'])->name('users.toggle-role');
 });
+
+// Route của từng thành viên dùng chung nhóm web.
+require __DIR__.'/workout.php';
+require __DIR__.'/nutrition.php';
