@@ -14,7 +14,8 @@
 
 @php
     $inputId = $id ?? str_replace(['[', ']'], '_', $name);
-    $resolvedValue = ($type === 'password' || !$keepOld) ? '' : old($name, $value);
+    $resolvedValue = $type === 'password' ? '' : ($keepOld ? old($name, $value) : $value);
+    $resolvedValue = is_scalar($resolvedValue) ? $resolvedValue : '';
     $hasError = $errors->has($name);
     $errorId = $inputId . '_error';
     $hintId = $inputId . '_hint';

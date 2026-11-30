@@ -35,6 +35,8 @@
                 @endauth
                 <div class="d-flex flex-wrap gap-2 mb-4">
                     @auth
+                        <a href="{{ route('health.profile.edit') }}" class="btn btn-ft-primary btn-lg px-4 fs-6">Hồ sơ sức khỏe</a>
+                        <a href="{{ route('health.weights.index') }}" class="btn btn-ft-outline btn-lg px-4 fs-6">Nhật ký cân nặng</a>
                         <a href="{{ route('password.change') }}" class="btn btn-ft-primary btn-lg px-4 fs-6">
                             Đổi mật khẩu
                         </a>

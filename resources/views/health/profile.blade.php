@@ -21,9 +21,7 @@
     $targetCalories = $metrics['target_calories'] ?? ($profile->target_calories ?? null);
 
     $bmiLabel = $metrics['bmi_label'] ?? null;
-    if (!$bmiLabel && $bmi !== null) {
-        $bmiLabel = $bmi < 18.5 ? 'Thiếu cân' : ($bmi < 25 ? 'Bình thường' : ($bmi < 30 ? 'Thừa cân' : 'Béo phì'));
-    }
+    $latestLog = $latestLog ?? null;
     $bmiTone = match ($bmiLabel) {
         'Bình thường' => 'success',
         'Béo phì' => 'danger',
@@ -35,6 +33,7 @@
         ? (\Illuminate\Support\Carbon::parse($profile->birth_date)->format('Y-m-d'))
         : '');
 
+    $birthDateValue = is_string($birthDateValue) ? $birthDateValue : '';
     $genderValue = old('gender', $profile->gender ?? '');
     $activityValue = old('activity_level', $profile->activity_level ?? 'light');
     $goalValue = old('goal', $profile->goal ?? 'maintain');
@@ -257,7 +256,7 @@
                             label="Chiều cao"
                             type="number"
                             step="0.1"
-                            min="80"
+                            min="100"
                             max="250"
                             unit="cm"
                             placeholder="172.0"
@@ -275,9 +274,17 @@
                             max="300"
                             unit="kg"
                             placeholder="75.0"
-                            :value="$profile->current_weight_kg ?? ''"
-                            :required="true"
+                            :value="$latestLog?->weight_kg ?? $profile?->current_weight_kg ?? ''"
+                            :keep-old="$latestLog === null"
+                            :required="$latestLog === null"
+                            :readonly="$latestLog !== null"
                         />
+                        @if ($latestLog)
+                            <p class="small text-muted mt-n2">
+                                Lần đo {{ $latestLog->log_date->format('d/m/Y') }}.
+                                <a href="{{ route('health.weights.index') }}">Cập nhật ở nhật ký cân nặng</a>
+                            </p>
+                        @endif
                     </div>
                 </div>
 
@@ -330,9 +337,9 @@
                             name="water_goal_ml"
                             label="Mục tiêu uống nước"
                             type="number"
-                            step="50"
+                            step="1"
                             min="500"
-                            max="6000"
+                            max="10000"
                             unit="ml"
                             placeholder="2000"
                             :value="$profile->water_goal_ml ?? 2000"
