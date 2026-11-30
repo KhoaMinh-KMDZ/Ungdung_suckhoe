@@ -40,6 +40,12 @@ Nếu PHP trên Windows báo `bootstrap/cache` hoặc `storage` không ghi đư�
 
 Kiểm tra database thực tế bằng `php artisan db:show` trước khi chạy lệnh ghi schema hoặc seed. Dành `migrate`, `migrate:fresh` và `db:seed` cho DB Laravel quản lý. File SQL demo có lệnh xóa bảng khi import lại.
 
+## Seed dữ liệu demo
+
+Sau khi chạy migration trên DB local `health_fitness_dev`, dùng `php artisan db:seed` để tạo sáu tài khoản mẫu, ba hồ sơ và nhật ký cân nặng. Nếu đang dùng DB dev riêng có thể xóa toàn bộ bảng, dùng `php artisan migrate:fresh --seed`. DB `health_fitness_db` demo dùng luồng import SQL.
+
+Xem [Quy ước tích hợp và tài khoản demo](docs/KHOA_QUY_UOC_TICH_HOP.md) để biết tên route, middleware và cách kiểm thử chung.
+
 ## Quy ước triển khai
 
 - Nhóm dùng Laravel 12. Tham khảo cách tổ chức route, controller, service và test trong `hoc-laravel`. [SQL trong repo](database/health_fitness_db.sql) là chuẩn tên bảng và tên cột. Các nhật ký dùng `log_date`, hồ sơ dùng `goal` và `water_goal_ml`, thực phẩm dùng `unit` và `carb`.
