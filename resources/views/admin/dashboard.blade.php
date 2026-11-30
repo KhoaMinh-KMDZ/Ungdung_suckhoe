@@ -45,7 +45,7 @@
             label="Số Coach"
             :value="$totalCoaches !== null ? number_format((int) $totalCoaches, 0, ',', '.') : null"
             :unit="$totalCoaches !== null ? 'huấn luyện viên' : null"
-            hint="Tài khoản có quyền tạo giáo án"
+            hint="Tài khoản có vai trò Coach/PT"
             icon="bi-award"
             tone="teal"
         />

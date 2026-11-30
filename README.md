@@ -19,6 +19,33 @@ Cả nhóm dùng chung một ứng dụng Laravel. Bắt đầu nhánh tính nă
 - Phần mở rộng có sẵn chỗ cho [Premium](app/Http/Controllers/Membership) và [bài viết](app/Http/Controllers/Articles), cùng giao diện [gói hội viên](resources/views/membership) và [bài viết](resources/views/articles).
 - Các file `.gitkeep` giúp Git giữ thư mục trống. Khoa ghép bộ khung Laravel vào repo rồi làm xác thực để cả nhóm có thể chạy ứng dụng và tích hợp các phần còn lại.
 
+## Cài đặt lần đầu trên Laragon
+
+Dùng PHP 8.2 trở lên, Composer và MySQL 8.0.16 trở lên. Bật `pdo_mysql` cho ứng dụng và `pdo_sqlite` cho kiểm thử. Bootstrap và Chart.js đi qua CDN, còn CSS, JavaScript và hình của FitTrack nằm trong `public/`.
+
+Nếu PHP trên Windows báo `bootstrap/cache` hoặc `storage` không ghi được khi repo nằm trong OneDrive, dùng bản clone ở thư mục local ngoài OneDrive.
+
+1. Chạy `composer install` tại thư mục chứa `artisan`.
+2. Tạo `.env` từ `.env.example` nếu máy chưa có file này. Trong PowerShell, dùng `Copy-Item .env.example .env`. Chạy `php artisan key:generate` một lần để tạo khóa riêng cho máy.
+3. Khởi động MySQL trong Laragon. Tạo database `health_fitness_dev` với `utf8mb4` và `utf8mb4_unicode_ci`, rồi điền cổng và thông tin kết nối thực tế vào `.env`.
+4. Chạy `php artisan config:clear`, sau đó `php artisan db:show` để xác minh Laravel đang kết nối `health_fitness_dev`. Khi đúng đích, chạy `php artisan migrate`.
+5. Trỏ document root của vhost Laragon vào `public/`. Có thể chạy `php artisan serve` và mở `http://127.0.0.1:8000` để kiểm trang chủ. Chạy `php artisan storage:link` khi cần phục vụ ảnh tải lên từ public disk.
+6. Chạy `composer test` để xóa config cache và kiểm trên SQLite in-memory. Có thể dùng `php artisan route:list` để xem route và `php artisan view:cache` để kiểm biên dịch Blade.
+
+| Mục đích | Database | Nguồn tạo bảng |
+| --- | --- | --- |
+| Phát triển local | MySQL `health_fitness_dev` | `php artisan migrate` |
+| Demo có dữ liệu mẫu | MySQL `health_fitness_db` | Import `database/health_fitness_db.sql` khi tạo hoặc reset môi trường demo |
+| Kiểm thử | SQLite `:memory:` | `RefreshDatabase` và factory trong test |
+
+Kiểm tra database thực tế bằng `php artisan db:show` trước khi chạy lệnh ghi schema hoặc seed. Dành `migrate`, `migrate:fresh` và `db:seed` cho DB Laravel quản lý. File SQL demo có lệnh xóa bảng khi import lại.
+
+## Seed dữ liệu demo
+
+Sau khi chạy migration trên DB local `health_fitness_dev`, dùng `php artisan db:seed` để tạo sáu tài khoản mẫu, ba hồ sơ và nhật ký cân nặng. Nếu đang dùng DB dev riêng có thể xóa toàn bộ bảng, dùng `php artisan migrate:fresh --seed`. DB `health_fitness_db` demo dùng luồng import SQL.
+
+Xem [Quy ước tích hợp và tài khoản demo](docs/KHOA_QUY_UOC_TICH_HOP.md) để biết tên route, middleware và cách kiểm thử chung.
+
 ## Quy ước triển khai
 
 - Nhóm dùng Laravel 12. Tham khảo cách tổ chức route, controller, service và test trong `hoc-laravel`. [SQL trong repo](database/health_fitness_db.sql) là chuẩn tên bảng và tên cột. Các nhật ký dùng `log_date`, hồ sơ dùng `goal` và `water_goal_ml`, thực phẩm dùng `unit` và `carb`.

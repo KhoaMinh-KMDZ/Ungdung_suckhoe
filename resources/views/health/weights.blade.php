@@ -117,6 +117,12 @@
     </div>
 </div>
 
+@if (!$profile)
+    <p class="small text-muted">
+        <a href="{{ route('health.profile.edit') }}">Tạo hồ sơ sức khỏe</a> để hiển thị cân nặng mục tiêu trên biểu đồ.
+    </p>
+@endif
+
 <div class="row g-4">
     {{-- =================================================================
          CỘT TRÁI: BIỂU ĐỒ + BỘ LỌC NGÀY + BẢNG LỊCH SỬ
@@ -134,10 +140,12 @@
                     <div class="col-6 col-sm-auto">
                         <label for="filterFrom" class="small text-muted d-block mb-1">Từ ngày</label>
                         <input type="date" id="filterFrom" name="from" value="{{ request('from') }}" class="form-control form-control-sm">
+                        @error('from') <div class="small text-danger">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-6 col-sm-auto">
                         <label for="filterTo" class="small text-muted d-block mb-1">Đến ngày</label>
                         <input type="date" id="filterTo" name="to" value="{{ request('to') }}" class="form-control form-control-sm">
+                        @error('to') <div class="small text-danger">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-12 col-sm-auto d-flex gap-2">
                         <button type="submit"
@@ -338,6 +346,8 @@
                     label="Ngày đo"
                     type="date"
                     :value="$todayIso"
+                    min="1900-01-01"
+                    :max="$todayIso"
                     hint="Mỗi ngày lưu một bản ghi. Chọn lại ngày cũ để cập nhật."
                     :required="true"
                 />
@@ -363,7 +373,7 @@
                               rows="2"
                               maxlength="255"
                               placeholder="Ví dụ: Cân buổi sáng sau khi đi bộ"
-                              class="form-control @error('note') is-invalid @enderror">{{ old('note') }}</textarea>
+                              class="form-control @error('note') is-invalid @enderror">{{ is_string(old('note')) ? old('note') : '' }}</textarea>
                     @error('note')
                         <div class="invalid-feedback d-block small mt-1" role="alert">{{ $message }}</div>
                     @enderror

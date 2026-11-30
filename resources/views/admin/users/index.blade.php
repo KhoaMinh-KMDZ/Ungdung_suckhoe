@@ -22,6 +22,8 @@
         : null;
 
     $permissions = $permissions ?? [];
+    $filters = $filters ?? ['q' => '', 'role' => '', 'status' => ''];
+    $returnQuery = $returnQuery ?? [];
 
     $hasIndexRoute = \Illuminate\Support\Facades\Route::has('admin.users.index');
     $hasToggleStatusRoute = \Illuminate\Support\Facades\Route::has('admin.users.toggle-status');
@@ -29,7 +31,7 @@
 
     $indexAction = $hasIndexRoute ? route('admin.users.index') : '#';
     $currentAdminId = auth()->id();
-    $hasFilters = filled(request('q')) || filled(request('role')) || filled(request('status'));
+    $hasFilters = $filters['q'] !== '' || $filters['role'] !== '' || $filters['status'] !== '';
 
     $hasAnyVisibleAction = $rowItems->contains(function ($acc) use ($permissions, $hasToggleStatusRoute, $hasToggleRoleRoute) {
         $canStatus = (bool) ($acc->can_toggle_active ?? ($permissions[$acc->id]['can_toggle_active'] ?? false));
@@ -49,6 +51,12 @@
         </div>
     @endif
 
+    @foreach (['expected_active', 'expected_role'] as $field)
+        @error($field)
+            <p class="text-danger small mb-2" role="alert">{{ $message }}</p>
+        @enderror
+    @endforeach
+
     <form method="GET" action="{{ $indexAction }}" class="row g-2 g-md-3 align-items-end">
         <div class="col-12 col-lg-5">
             <label for="searchUserInput" class="form-label small fw-semibold mb-1">Tìm theo họ tên hoặc email</label>
@@ -57,7 +65,7 @@
                 <input type="search"
                        id="searchUserInput"
                        name="q"
-                       value="{{ request('q') }}"
+                       value="{{ $filters['q'] }}"
                        class="form-control"
                        placeholder="Nhập tên hoặc email tài khoản...">
             </div>
@@ -67,9 +75,9 @@
             <label for="filterRole" class="form-label small fw-semibold mb-1">Vai trò</label>
             <select id="filterRole" name="role" class="form-select">
                 <option value="">Tất cả vai trò</option>
-                <option value="user" @selected(request('role') === 'user')>Người tập</option>
-                <option value="coach" @selected(request('role') === 'coach')>Coach/PT</option>
-                <option value="admin" @selected(request('role') === 'admin')>Admin</option>
+                <option value="user" @selected($filters['role'] === 'user')>Người tập</option>
+                <option value="coach" @selected($filters['role'] === 'coach')>Coach/PT</option>
+                <option value="admin" @selected($filters['role'] === 'admin')>Admin</option>
             </select>
         </div>
 
@@ -77,8 +85,8 @@
             <label for="filterStatus" class="form-label small fw-semibold mb-1">Trạng thái</label>
             <select id="filterStatus" name="status" class="form-select">
                 <option value="">Tất cả</option>
-                <option value="active" @selected(request('status') === 'active')>Hoạt động</option>
-                <option value="locked" @selected(request('status') === 'locked')>Đã khóa</option>
+                <option value="active" @selected($filters['status'] === 'active')>Hoạt động</option>
+                <option value="locked" @selected($filters['status'] === 'locked')>Đã khóa</option>
             </select>
         </div>
 
@@ -164,8 +172,8 @@
                                 ? asset('storage/' . ltrim($account->avatar, '/'))
                                 : asset('images/avatar-default.svg');
 
-                            $toggleStatusUrl = $showStatusBtn ? route('admin.users.toggle-status', $account->id) : '#';
-                            $toggleRoleUrl = $showRoleBtn ? route('admin.users.toggle-role', $account->id) : '#';
+                            $toggleStatusUrl = $showStatusBtn ? route('admin.users.toggle-status', ['user' => $account->id, ...$returnQuery]) : '#';
+                            $toggleRoleUrl = $showRoleBtn ? route('admin.users.toggle-role', ['user' => $account->id, ...$returnQuery]) : '#';
                         @endphp
                         <tr>
                             <td data-label="Họ tên" class="ft-cell-stack">
@@ -209,6 +217,7 @@
                                                         class="btn btn-ft-outline btn-sm ft-nowrap"
                                                         data-confirm-trigger
                                                         data-action="{{ $toggleRoleUrl }}"
+                                                        data-expected-role="{{ $account->role }}"
                                                         data-pending="0"
                                                         data-method="PATCH"
                                                         data-title="{{ $isCoach ? 'Thu hồi quyền Coach/PT' : 'Cấp quyền Coach/PT' }}"
@@ -228,6 +237,7 @@
                                                         class="btn {{ $isActive ? 'btn-ft-danger-soft' : 'btn-ft-soft' }} btn-sm ft-nowrap"
                                                         data-confirm-trigger
                                                         data-action="{{ $toggleStatusUrl }}"
+                                                        data-expected-active="{{ $isActive ? '1' : '0' }}"
                                                         data-pending="0"
                                                         data-method="PATCH"
                                                         data-title="{{ $isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}"

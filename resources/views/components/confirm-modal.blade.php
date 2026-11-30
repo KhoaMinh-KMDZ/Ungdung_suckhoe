@@ -22,6 +22,8 @@
                 <form method="POST" action="#" data-confirm-form data-submit-loading class="m-0">
                     @csrf
                     <input type="hidden" name="_method" value="POST" data-confirm-method>
+                    <input type="hidden" name="expected_active" data-confirm-value="data-expected-active" disabled>
+                    <input type="hidden" name="expected_role" data-confirm-value="data-expected-role" disabled>
                     <button type="submit" class="btn btn-danger" data-confirm-submit>
                         <span class="btn-label">Xác nhận</span>
                         <span class="btn-spinner" aria-hidden="true">

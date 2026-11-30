@@ -160,6 +160,7 @@
     const pendingEl = modalEl.querySelector('[data-confirm-pending]');
     const formEl = modalEl.querySelector('[data-confirm-form]');
     const methodEl = modalEl.querySelector('[data-confirm-method]');
+    const expectedFields = modalEl.querySelectorAll('[data-confirm-value]');
     const submitBtn = modalEl.querySelector('[data-confirm-submit]');
     const cancelBtn = modalEl.querySelector('[data-confirm-cancel]');
 
@@ -206,6 +207,12 @@
       if (pendingEl) pendingEl.classList.toggle('d-none', !isPending);
       if (formEl) formEl.setAttribute('action', actionUrl);
       if (methodEl) methodEl.value = method;
+
+      expectedFields.forEach((field) => {
+        const value = trigger.getAttribute(field.dataset.confirmValue);
+        field.value = value ?? '';
+        field.disabled = isPending || value === null;
+      });
 
       if (submitBtn) {
         const labelSpan = submitBtn.querySelector('.btn-label');

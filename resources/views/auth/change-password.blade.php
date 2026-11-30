@@ -54,7 +54,7 @@
                     type="password"
                     placeholder="Tối thiểu 6 ký tự"
                     autocomplete="new-password"
-                    hint="Mật khẩu mới cần khác mật khẩu hiện tại."
+                    hint="Mật khẩu mới cần khác mật khẩu hiện tại, tối thiểu 6 ký tự và tối đa 72 byte."
                     :keep-old="false"
                     :required="true"
                 />
