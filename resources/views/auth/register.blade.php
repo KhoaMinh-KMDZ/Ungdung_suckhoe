@@ -59,7 +59,7 @@
                 type="password"
                 placeholder="Tối thiểu 6 ký tự"
                 autocomplete="new-password"
-                hint="Nên kết hợp chữ và số để bảo vệ tài khoản tốt hơn."
+                hint="Tối thiểu 6 ký tự, tối đa 72 byte. Ký tự có dấu có thể chiếm nhiều byte."
                 :required="true"
             />
 

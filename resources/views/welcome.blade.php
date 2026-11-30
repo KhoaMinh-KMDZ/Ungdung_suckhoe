@@ -30,10 +30,23 @@
                     FitTrack giúp bạn nắm rõ chỉ số BMI, BMR, TDEE, ghi nhanh cân nặng hằng ngày và nhìn thấy tiến độ thay đổi qua biểu đồ rõ ràng — dù bạn đi bộ, tập giãn cơ tại nhà hay theo giáo án cùng huấn luyện viên.
                 </p>
 
+                @auth
+                    <p class="fw-semibold mb-2">Xin chào, {{ auth()->user()->name }}!</p>
+                @endauth
                 <div class="d-flex flex-wrap gap-2 mb-4">
-                    <a href="{{ $registerUrl }}" class="btn btn-ft-primary btn-lg px-4 fs-6">
-                        Bắt đầu miễn phí <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                    </a>
+                    @auth
+                        <a href="{{ route('password.change') }}" class="btn btn-ft-primary btn-lg px-4 fs-6">
+                            Đổi mật khẩu
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
+                            @csrf
+                            <button type="submit" class="btn btn-ft-outline btn-lg px-4 fs-6">Đăng xuất</button>
+                        </form>
+                    @else
+                        <a href="{{ $registerUrl }}" class="btn btn-ft-primary btn-lg px-4 fs-6">
+                            Bắt đầu miễn phí <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                        </a>
+                    @endauth
                     <a href="#cong-cu-bmi" class="btn btn-ft-outline btn-lg px-4 fs-6">
                         <i class="bi bi-calculator me-1" aria-hidden="true"></i>Thử tính BMI ngay
                     </a>
@@ -126,11 +139,13 @@
             </div>
         </div>
 
-        <div class="text-center mt-4 pt-2 ft-reveal">
-            <a href="{{ $registerUrl }}" class="btn btn-ft-primary px-4 py-2">
-                Tạo tài khoản và bắt đầu ngay <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-            </a>
-        </div>
+        @guest
+            <div class="text-center mt-4 pt-2 ft-reveal">
+                <a href="{{ $registerUrl }}" class="btn btn-ft-primary px-4 py-2">
+                    Tạo tài khoản và bắt đầu ngay <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+        @endguest
     </div>
 </section>
 
@@ -226,10 +241,12 @@
                             Chỉ số cơ thể đang ở vùng cân đối. Duy trì vận động đều đặn và chế độ ăn đủ chất sẽ giúp giữ phong độ bền vững.
                         </p>
 
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3" style="background-color: var(--ft-surface);">
-                            <span class="small fw-medium">Muốn tính thêm BMR, TDEE và lưu biểu đồ cân nặng theo ngày?</span>
-                            <a href="{{ $registerUrl }}" class="btn btn-ft-soft btn-sm">Tạo hồ sơ miễn phí</a>
-                        </div>
+                        @guest
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3" style="background-color: var(--ft-surface);">
+                                <span class="small fw-medium">Muốn tính thêm BMR, TDEE và lưu biểu đồ cân nặng theo ngày?</span>
+                                <a href="{{ $registerUrl }}" class="btn btn-ft-soft btn-sm">Tạo hồ sơ miễn phí</a>
+                            </div>
+                        @endguest
                     </div>
                 </div>
             </div>
