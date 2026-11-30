@@ -2,15 +2,16 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-
-class DatabaseSeeder extends Seeder
+class DatabaseSeeder extends DemoSeeder
 {
-    /**
-     * Seed the application's database.
-     */
-    public function run(): void
+    protected function seedDemo(): void
     {
-        // Mỗi module bổ sung seeder khi có dữ liệu mẫu cho module đó.
+        $this->call([
+            UserSeeder::class,
+            HealthProfileSeeder::class,
+            WeightLogSeeder::class,
+            // TODO(Toàn): Thêm seeder tập luyện và giáo án sau khi tích hợp.
+            // TODO(Thành): Thêm seeder dinh dưỡng và nước uống sau khi tích hợp.
+        ]);
     }
 }
