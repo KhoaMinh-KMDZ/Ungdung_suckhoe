@@ -68,7 +68,8 @@ class VietnameseCatalogTest extends TestCase
     public function test_khoa_catalogs_match_the_keys_referenced_by_app_code(): void
     {
         $referenced = [];
-        foreach (File::allFiles(app_path()) as $file) {
+        $sources = array_merge(File::allFiles(app_path()), File::allFiles(resource_path('views/errors')));
+        foreach ($sources as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }

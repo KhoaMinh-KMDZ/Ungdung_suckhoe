@@ -55,12 +55,12 @@ class KhoaMessageCompatibilityTest extends TestCase
             ->assertJsonPath('errors.email.0', 'Email này đã được đăng ký.');
     }
 
-    public function test_auth_validation_retains_the_existing_laravel_wording(): void
+    public function test_auth_validation_uses_the_vietnamese_laravel_catalog(): void
     {
         $this->postJson(route('login.submit'))
             ->assertUnprocessable()
-            ->assertJsonPath('errors.email.0', 'The email field is required.')
-            ->assertJsonPath('errors.password.0', 'The password field is required.');
+            ->assertJsonPath('errors.email.0', 'Trường email là bắt buộc.')
+            ->assertJsonPath('errors.password.0', 'Trường mật khẩu là bắt buộc.');
 
         $this->postJson(route('register.submit'), [
             'name' => str_repeat('a', 101),
@@ -68,7 +68,7 @@ class KhoaMessageCompatibilityTest extends TestCase
             'password' => 'abcdef',
             'password_confirmation' => 'abcdef',
         ])->assertUnprocessable()
-            ->assertJsonPath('errors.name.0', 'The name field must not be greater than 100 characters.');
+            ->assertJsonPath('errors.name.0', 'Trường họ và tên chỉ được dài tối đa 100 ký tự.');
 
         $this->actingAs(User::factory()->create());
 
@@ -77,24 +77,24 @@ class KhoaMessageCompatibilityTest extends TestCase
             'password' => 'abcdef',
             'password_confirmation' => 'abcdef',
         ])->assertUnprocessable()
-            ->assertJsonPath('errors.current_password.0', 'The password is incorrect.');
+            ->assertJsonPath('errors.current_password.0', 'Mật khẩu không đúng.');
 
         $this->putJson(route('password.change.update'), [
             'current_password' => 'password',
             'password' => 'a',
             'password_confirmation' => 'a',
         ])->assertUnprocessable()
-            ->assertJsonPath('errors.password.0', 'The password field must be at least 6 characters.');
+            ->assertJsonPath('errors.password.0', 'Trường mật khẩu phải dài ít nhất 6 ký tự.');
 
         $this->putJson(route('password.change.update'), [
             'current_password' => 'password',
             'password' => 'password',
             'password_confirmation' => 'password',
         ])->assertUnprocessable()
-            ->assertJsonPath('errors.password.0', 'The password field and current password must be different.');
+            ->assertJsonPath('errors.password.0', 'Trường mật khẩu phải khác trường mật khẩu hiện tại.');
     }
 
-    public function test_profile_range_errors_keep_the_original_numbers_and_attribute_labels(): void
+    public function test_profile_range_errors_use_vietnamese_with_the_original_numbers(): void
     {
         $this->actingAs(User::factory()->create())
             ->putJson(route('health.profile.update'), [
@@ -107,7 +107,7 @@ class KhoaMessageCompatibilityTest extends TestCase
                 'goal' => 'maintain',
                 'water_goal_ml' => '2000',
             ])->assertUnprocessable()
-            ->assertJsonPath('errors.height_cm.0', 'The chiều cao field must be between 100 and 250.');
+            ->assertJsonPath('errors.height_cm.0', 'Chiều cao phải nằm trong khoảng từ 100 đến 250.');
     }
 
     public function test_future_weight_log_keeps_the_original_message(): void
