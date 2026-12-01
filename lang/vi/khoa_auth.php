@@ -15,10 +15,4 @@ return [
         'too_many_bytes' => 'Mật khẩu được dùng tối đa 72 byte.',
         'invalid_character' => 'Mật khẩu chứa ký tự không hợp lệ.',
     ],
-    'original_attributes' => [
-        'name' => 'name',
-        'email' => 'email',
-        'password' => 'password',
-        'current_password' => 'current password',
-    ],
 ];

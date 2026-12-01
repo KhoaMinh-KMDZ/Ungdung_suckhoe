@@ -41,6 +41,7 @@ class SaveHealthProfileRequest extends FormRequest
             'activity_level' => __('khoa_health.profile.attributes.activity_level', [], 'vi'),
             'goal' => __('khoa_health.profile.attributes.goal', [], 'vi'),
             'water_goal_ml' => __('khoa_health.profile.attributes.water_goal_ml', [], 'vi'),
+            'avatar' => __('khoa_health.profile.attributes.avatar', [], 'vi'),
         ];
     }
 
@@ -50,7 +51,7 @@ class SaveHealthProfileRequest extends FormRequest
             'required' => __('khoa_health.profile.validation.required', [], 'vi'),
             'numeric' => __('khoa_health.profile.validation.numeric', [], 'vi'),
             'decimal' => __('khoa_health.profile.validation.decimal', [], 'vi'),
-            'between' => ['numeric' => trans('validation.between.numeric', [], 'en')],
+            'between' => ['numeric' => __('khoa_health.profile.validation.numeric_range', [], 'vi')],
             'date_format' => __('khoa_health.profile.validation.birth_date_format', [], 'vi'),
             'birth_date.after_or_equal' => __('khoa_health.profile.validation.age_range', [], 'vi'),
             'birth_date.before_or_equal' => __('khoa_health.profile.validation.age_range', [], 'vi'),
@@ -59,7 +60,7 @@ class SaveHealthProfileRequest extends FormRequest
             'avatar.file' => __('khoa_health.profile.validation.avatar_file', [], 'vi'),
             'avatar.image' => __('khoa_health.profile.validation.avatar_image', [], 'vi'),
             'avatar.mimes' => __('khoa_health.profile.validation.avatar_type', [], 'vi'),
-            'avatar.uploaded' => trans('validation.uploaded', [], 'en'),
+            'avatar.uploaded' => __('khoa_health.profile.validation.avatar_upload_failed', [], 'vi'),
             'avatar.max' => __('khoa_health.profile.validation.avatar_size', [], 'vi'),
         ];
     }

@@ -15,6 +15,15 @@ class StoreWeightLogRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return [
+            'log_date' => __('khoa_health.weights.attributes.log_date', [], 'vi'),
+            'weight_kg' => __('khoa_health.weights.attributes.weight_kg', [], 'vi'),
+            'note' => __('khoa_health.weights.attributes.note', [], 'vi'),
+        ];
+    }
+
     public function messages(): array
     {
         return [

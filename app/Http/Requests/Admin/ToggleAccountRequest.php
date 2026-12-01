@@ -17,6 +17,14 @@ class ToggleAccountRequest extends FormRequest
             : ['expected_role' => ['nullable', Rule::in([User::ROLE_USER, User::ROLE_COACH])]];
     }
 
+    public function attributes(): array
+    {
+        return [
+            'expected_active' => __('khoa_admin.accounts.attributes.expected_active', [], 'vi'),
+            'expected_role' => __('khoa_admin.accounts.attributes.expected_role', [], 'vi'),
+        ];
+    }
+
     public function messages(): array
     {
         return [

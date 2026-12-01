@@ -20,6 +20,14 @@ class FilterWeightLogsRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return [
+            'from' => __('khoa_health.weights.filter.attributes.from', [], 'vi'),
+            'to' => __('khoa_health.weights.filter.attributes.to', [], 'vi'),
+        ];
+    }
+
     public function messages(): array
     {
         return [

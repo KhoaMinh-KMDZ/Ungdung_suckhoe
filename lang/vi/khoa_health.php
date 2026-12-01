@@ -12,11 +12,13 @@ return [
             'activity_level' => 'mức độ vận động',
             'goal' => 'mục tiêu',
             'water_goal_ml' => 'lượng nước mục tiêu',
+            'avatar' => 'ảnh đại diện',
         ],
         'validation' => [
             'required' => 'Vui lòng nhập hoặc chọn :attribute.',
             'numeric' => ':Attribute phải là số.',
             'decimal' => ':Attribute chỉ được có tối đa 1 chữ số thập phân.',
+            'numeric_range' => ':Attribute phải nằm trong khoảng từ :min đến :max.',
             'birth_date_format' => 'Ngày sinh không hợp lệ.',
             'age_range' => 'Tuổi phải từ 13 đến 100.',
             'invalid_choice' => ':Attribute không hợp lệ.',
@@ -25,6 +27,7 @@ return [
             'avatar_image' => 'Vui lòng chọn tệp ảnh JPG, PNG hoặc WebP.',
             'avatar_type' => 'Ảnh đại diện phải có định dạng JPG, PNG hoặc WebP.',
             'avatar_size' => 'Ảnh đại diện tối đa 2 MB.',
+            'avatar_upload_failed' => 'Không thể tải ảnh đại diện lên.',
         ],
         'avatar_storage_failed' => 'Không thể lưu ảnh đại diện.',
         'current_weight_required' => 'Vui lòng nhập cân nặng hiện tại.',
@@ -32,6 +35,11 @@ return [
     'weights' => [
         'saved' => 'Đã lưu cân nặng.',
         'deleted' => 'Đã xóa bản ghi cân nặng.',
+        'attributes' => [
+            'log_date' => 'ngày đo',
+            'weight_kg' => 'cân nặng',
+            'note' => 'ghi chú',
+        ],
         'validation' => [
             'date_required' => 'Vui lòng chọn ngày đo.',
             'date_invalid' => 'Ngày đo không hợp lệ.',
@@ -45,6 +53,10 @@ return [
             'note_max' => 'Ghi chú chỉ được dài tối đa 255 ký tự.',
         ],
         'filter' => [
+            'attributes' => [
+                'from' => 'ngày bắt đầu',
+                'to' => 'ngày kết thúc',
+            ],
             'from_invalid' => 'Ngày bắt đầu không hợp lệ.',
             'to_invalid' => 'Ngày kết thúc không hợp lệ.',
             'reversed_range' => 'Ngày kết thúc phải từ ngày bắt đầu trở đi.',

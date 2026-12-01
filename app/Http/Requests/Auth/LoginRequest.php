@@ -25,24 +25,4 @@ class LoginRequest extends FormRequest
             'remember' => ['sometimes', 'boolean'],
         ];
     }
-
-    public function messages(): array
-    {
-        // Preserve the original framework wording for these existing forms.
-        return [
-            'required' => trans('validation.required', [], 'en'),
-            'string' => trans('validation.string', [], 'en'),
-            'email' => trans('validation.email', [], 'en'),
-            'max' => trans('validation.max.string', [], 'en'),
-            'boolean' => trans('validation.boolean', [], 'en'),
-        ];
-    }
-
-    public function attributes(): array
-    {
-        return [
-            'email' => __('khoa_auth.original_attributes.email', [], 'vi'),
-            'password' => __('khoa_auth.original_attributes.password', [], 'vi'),
-        ];
-    }
 }
