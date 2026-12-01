@@ -51,11 +51,15 @@ class HealthCalculatorService
 
     public function classifyBmi(float $roundedBmi): string
     {
+        // Keep BMI classification usable outside a booted Laravel application.
+        static $labels;
+        $labels ??= (require __DIR__.'/../../lang/vi/khoa_health.php')['bmi'];
+
         return match (true) {
-            $roundedBmi < 18.5 => 'Thiếu cân',
-            $roundedBmi < 25 => 'Bình thường',
-            $roundedBmi < 30 => 'Thừa cân',
-            default => 'Béo phì',
+            $roundedBmi < 18.5 => $labels['underweight'],
+            $roundedBmi < 25 => $labels['normal'],
+            $roundedBmi < 30 => $labels['overweight'],
+            default => $labels['obese'],
         };
     }
 }

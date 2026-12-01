@@ -48,7 +48,7 @@ class WeightLogController extends Controller
     {
         $this->profiles->recordWeight($request->user(), $request->validated());
 
-        return redirect()->route('health.weights.index')->with('success', 'Đã lưu cân nặng.');
+        return redirect()->route('health.weights.index')->with('success', __('khoa_health.weights.saved', [], 'vi'));
     }
 
     public function destroy(Request $request, WeightLog $weightLog): RedirectResponse
@@ -56,6 +56,6 @@ class WeightLogController extends Controller
         Gate::authorize('delete', $weightLog);
         $this->profiles->deleteWeight($request->user(), $weightLog);
 
-        return redirect()->route('health.weights.index')->with('success', 'Đã xóa bản ghi cân nặng.');
+        return redirect()->route('health.weights.index')->with('success', __('khoa_health.weights.deleted', [], 'vi'));
     }
 }

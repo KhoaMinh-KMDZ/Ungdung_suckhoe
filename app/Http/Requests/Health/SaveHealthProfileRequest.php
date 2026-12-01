@@ -33,33 +33,34 @@ class SaveHealthProfileRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'height_cm' => 'chiều cao',
-            'current_weight_kg' => 'cân nặng hiện tại',
-            'target_weight_kg' => 'cân nặng mục tiêu',
-            'birth_date' => 'ngày sinh',
-            'gender' => 'giới tính',
-            'activity_level' => 'mức độ vận động',
-            'goal' => 'mục tiêu',
-            'water_goal_ml' => 'lượng nước mục tiêu',
+            'height_cm' => __('khoa_health.profile.attributes.height_cm', [], 'vi'),
+            'current_weight_kg' => __('khoa_health.profile.attributes.current_weight_kg', [], 'vi'),
+            'target_weight_kg' => __('khoa_health.profile.attributes.target_weight_kg', [], 'vi'),
+            'birth_date' => __('khoa_health.profile.attributes.birth_date', [], 'vi'),
+            'gender' => __('khoa_health.profile.attributes.gender', [], 'vi'),
+            'activity_level' => __('khoa_health.profile.attributes.activity_level', [], 'vi'),
+            'goal' => __('khoa_health.profile.attributes.goal', [], 'vi'),
+            'water_goal_ml' => __('khoa_health.profile.attributes.water_goal_ml', [], 'vi'),
         ];
     }
 
     public function messages(): array
     {
         return [
-            'required' => 'Vui lòng nhập hoặc chọn :attribute.',
-            'numeric' => ':Attribute phải là số.',
-            'decimal' => ':Attribute chỉ được có tối đa 1 chữ số thập phân.',
-            'between.numeric' => ':Attribute phải nằm trong khoảng từ :min đến :max.',
-            'date_format' => 'Ngày sinh không hợp lệ.',
-            'birth_date.after_or_equal' => 'Tuổi phải từ 13 đến 100.',
-            'birth_date.before_or_equal' => 'Tuổi phải từ 13 đến 100.',
-            'in' => ':Attribute không hợp lệ.',
-            'integer' => ':Attribute phải là số nguyên.',
-            'avatar.file' => 'Vui lòng chọn một tệp ảnh.',
-            'avatar.image' => 'Vui lòng chọn tệp ảnh JPG, PNG hoặc WebP.',
-            'avatar.mimes' => 'Ảnh đại diện phải có định dạng JPG, PNG hoặc WebP.',
-            'avatar.max' => 'Ảnh đại diện tối đa 2 MB.',
+            'required' => __('khoa_health.profile.validation.required', [], 'vi'),
+            'numeric' => __('khoa_health.profile.validation.numeric', [], 'vi'),
+            'decimal' => __('khoa_health.profile.validation.decimal', [], 'vi'),
+            'between' => ['numeric' => trans('validation.between.numeric', [], 'en')],
+            'date_format' => __('khoa_health.profile.validation.birth_date_format', [], 'vi'),
+            'birth_date.after_or_equal' => __('khoa_health.profile.validation.age_range', [], 'vi'),
+            'birth_date.before_or_equal' => __('khoa_health.profile.validation.age_range', [], 'vi'),
+            'in' => __('khoa_health.profile.validation.invalid_choice', [], 'vi'),
+            'integer' => __('khoa_health.profile.validation.integer', [], 'vi'),
+            'avatar.file' => __('khoa_health.profile.validation.avatar_file', [], 'vi'),
+            'avatar.image' => __('khoa_health.profile.validation.avatar_image', [], 'vi'),
+            'avatar.mimes' => __('khoa_health.profile.validation.avatar_type', [], 'vi'),
+            'avatar.uploaded' => trans('validation.uploaded', [], 'en'),
+            'avatar.max' => __('khoa_health.profile.validation.avatar_size', [], 'vi'),
         ];
     }
 }

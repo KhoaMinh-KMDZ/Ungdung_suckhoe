@@ -23,9 +23,9 @@ class FilterWeightLogsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'from.date_format' => 'Ngày bắt đầu không hợp lệ.',
-            'to.date_format' => 'Ngày kết thúc không hợp lệ.',
-            'to.after_or_equal' => 'Ngày kết thúc phải từ ngày bắt đầu trở đi.',
+            'from.date_format' => __('khoa_health.weights.filter.from_invalid', [], 'vi'),
+            'to.date_format' => __('khoa_health.weights.filter.to_invalid', [], 'vi'),
+            'to.after_or_equal' => __('khoa_health.weights.filter.reversed_range', [], 'vi'),
         ];
     }
 }

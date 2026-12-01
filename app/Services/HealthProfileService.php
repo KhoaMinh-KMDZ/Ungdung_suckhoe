@@ -22,7 +22,7 @@ class HealthProfileService
         $avatarPath = $avatar?->store('avatars', 'public');
 
         if ($avatarPath === false) {
-            throw new RuntimeException('Không thể lưu ảnh đại diện.');
+            throw new RuntimeException(__('khoa_health.profile.avatar_storage_failed', [], 'vi'));
         }
 
         try {
@@ -34,7 +34,7 @@ class HealthProfileService
 
                 if ($weight === null) {
                     throw ValidationException::withMessages([
-                        'current_weight_kg' => 'Vui lòng nhập cân nặng hiện tại.',
+                        'current_weight_kg' => __('khoa_health.profile.current_weight_required', [], 'vi'),
                     ]);
                 }
 

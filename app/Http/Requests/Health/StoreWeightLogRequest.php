@@ -18,16 +18,16 @@ class StoreWeightLogRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'log_date.required' => 'Vui lòng chọn ngày đo.',
-            'log_date.date_format' => 'Ngày đo không hợp lệ.',
-            'log_date.after_or_equal' => 'Ngày đo phải từ ngày 01/01/1900.',
-            'log_date.before_or_equal' => 'Ngày đo không được ở tương lai.',
-            'weight_kg.required' => 'Vui lòng nhập cân nặng.',
-            'weight_kg.numeric' => 'Cân nặng phải là số.',
-            'weight_kg.decimal' => 'Cân nặng chỉ được có tối đa 1 chữ số thập phân.',
-            'weight_kg.between' => 'Cân nặng phải từ 20 đến 300 kg.',
-            'note.string' => 'Ghi chú phải là văn bản.',
-            'note.max' => 'Ghi chú chỉ được dài tối đa 255 ký tự.',
+            'log_date.required' => __('khoa_health.weights.validation.date_required', [], 'vi'),
+            'log_date.date_format' => __('khoa_health.weights.validation.date_invalid', [], 'vi'),
+            'log_date.after_or_equal' => __('khoa_health.weights.validation.date_too_early', [], 'vi'),
+            'log_date.before_or_equal' => __('khoa_health.weights.validation.date_in_future', [], 'vi'),
+            'weight_kg.required' => __('khoa_health.weights.validation.weight_required', [], 'vi'),
+            'weight_kg.numeric' => __('khoa_health.weights.validation.weight_numeric', [], 'vi'),
+            'weight_kg.decimal' => __('khoa_health.weights.validation.weight_decimal', [], 'vi'),
+            'weight_kg.between' => __('khoa_health.weights.validation.weight_range', [], 'vi'),
+            'note.string' => __('khoa_health.weights.validation.note_string', [], 'vi'),
+            'note.max' => __('khoa_health.weights.validation.note_max', [], 'vi'),
         ];
     }
 }

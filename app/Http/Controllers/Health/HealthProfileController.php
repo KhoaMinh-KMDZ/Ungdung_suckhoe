@@ -37,6 +37,6 @@ class HealthProfileController extends Controller
     {
         $this->profiles->saveProfile($request->user(), $request->validated(), $request->file('avatar'));
 
-        return redirect()->route('health.profile.edit')->with('success', 'Đã lưu hồ sơ sức khỏe.');
+        return redirect()->route('health.profile.edit')->with('success', __('khoa_health.profile.saved', [], 'vi'));
     }
 }
