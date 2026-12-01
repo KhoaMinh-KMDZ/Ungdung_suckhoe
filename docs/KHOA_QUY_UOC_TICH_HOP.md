@@ -108,11 +108,11 @@ Admin dùng `DB::table('workout_logs')->count()` nếu có bảng. Khi ghép mod
 - Dùng `$this->app['auth']->forgetGuards()` giữa các request nếu ca kiểm cần đọc lại người dùng từ DB. Dùng `travelTo()` cho biên ngày và tuổi. CHECK của hồ sơ/cân nặng được thêm trên MySQL/MariaDB. SQLite chỉ dùng để kiểm tìm kiếm hoa thường ASCII và ký tự đại diện theo nghĩa đen. Kiểm tìm tiếng Việt có/không dấu trên MySQL theo collation.
 - Sau khi pull, chạy `composer install` nếu `composer.lock` đổi, rồi `php artisan migrate` trên DB dev. Trao đổi trước khi thêm package. Gộp cập nhật từ `dev` vào nhánh mình thường xuyên và chạy `php artisan test` trước khi mở PR.
 - Trên `SESSION_DRIVER=database`, đổi mật khẩu thu hồi các phiên cũ và giữ trình duyệt đang thực hiện. Khóa tài khoản thu hồi cả phiên và cookie ghi nhớ. Khi mở lại, người dùng đăng nhập mới. Các luồng này dùng bảng `sessions` và `users.remember_token` hiện có.
-- Mốc 7 đã gom thông báo vào `lang/vi`. Khoa còn chốt đích chuyển hướng theo vai trò và xem cách làm mới snapshot BMR/TDEE.
+- Mốc 7 đã gom thông báo vào `lang/vi`. Mốc 8 đã Việt hóa các lỗi validation và trang 419. Khoa còn chốt đích chuyển hướng theo vai trò và xem cách làm mới snapshot BMR/TDEE.
 
 ## Thông báo tiếng Việt
 
 - `lang/vi/khoa_auth.php`, `khoa_health.php` và `khoa_admin.php` chứa thông báo PHP của Khoa. Mỗi module tạo file riêng, ví dụ `lang/vi/toan_workout.php` và `lang/vi/thanh_nutrition.php`. Thêm khóa vào file của module mình.
 - `lang/vi/validation.php` dùng chung. Chỉ thêm khóa mới khi nhóm cần dùng chung. Dùng `attributes` cho tên trường dùng chung và `attributes()` trong Form Request khi tên trường phụ thuộc màn hình. Các quy tắc `bail`, `sometimes` và `nullable` điều khiển validation và không có thông báo riêng.
 - Dùng `__('toan_workout.plans.saved')` để đọc câu. Với câu như `Còn :seconds giây.`, truyền tham số `['seconds' => $seconds]`. Giữ tên khóa flash và lỗi, ví dụ `success`, `auth` và `account_locked`.
-- `.env.example` đặt `APP_LOCALE=vi` và fallback `en`. Danh mục mới cung cấp lỗi validation tiếng Việt mặc định. Các form của Khoa vẫn dùng đúng nội dung cũ, gồm một số lỗi xác thực mặc định tiếng Anh, lỗi upload từ PHP và lỗi ngoài khoảng của hồ sơ. Thông báo viết trực tiếp trong Blade chưa chuyển qua danh mục.
+- Ứng dụng mặc định locale `vi`, fallback `en`. Form Request của Toàn và Thành chỉ cần khai báo quy tắc và đặt tên trường qua `attributes()` khi cần. Laravel tự lấy lỗi mặc định đã dịch từ danh mục dùng chung. Dùng `messages()` khi cần câu riêng cho nghiệp vụ hoặc ngữ cảnh. Trang hết phiên HTTP 419 có hướng dẫn tiếng Việt.
