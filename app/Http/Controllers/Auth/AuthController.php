@@ -7,6 +7,8 @@ use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
+use App\Services\AccountSessionRevoker;
+use Illuminate\Auth\Recaller;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,13 +86,45 @@ class AuthController extends Controller
         return redirect()->route('home');
     }
 
-    public function changePassword(ChangePasswordRequest $request): RedirectResponse
+    public function changePassword(ChangePasswordRequest $request, AccountSessionRevoker $sessions): RedirectResponse
     {
-        $request->user()->update(['password' => $request->validated('password')]);
-        $request->session()->regenerate(true);
+        $current = $request->user();
+
+        [$account, $remember] = $current->getConnection()->transaction(function () use ($request, $sessions, $current): array {
+            $account = User::query()->lockForUpdate()->findOrFail($current->getAuthIdentifier());
+            abort_unless($account->is_active, 403);
+
+            if (! hash_equals($account->getAuthPassword(), $current->getAuthPassword())) {
+                throw ValidationException::withMessages([
+                    'current_password' => 'Mật khẩu hiện tại đã thay đổi. Vui lòng thử lại.',
+                ]);
+            }
+
+            $remember = $this->currentDeviceIsRemembered($request, $account);
+            $account->password = $request->validated('password');
+            $sessions->revoke($account, $request->session()->getId());
+
+            return [$account, $remember];
+        }, 3);
+
+        Auth::login($account, $remember);
 
         return redirect()->route('password.change')
             ->with('success', 'Đã cập nhật mật khẩu.');
+    }
+
+    private function currentDeviceIsRemembered(Request $request, User $account): bool
+    {
+        $guard = Auth::guard();
+        $cookie = $request->cookie($guard->getRecallerName());
+        $recaller = is_string($cookie) ? new Recaller($cookie) : null;
+        $passwordHash = $account->getAuthPassword();
+
+        return $recaller?->valid()
+            && $recaller->id() === (string) $account->getAuthIdentifier()
+            && hash_equals((string) $account->getRememberToken(), $recaller->token())
+            && (hash_equals($guard->hashPasswordForCookie($passwordHash), $recaller->hash())
+                || hash_equals($passwordHash, $recaller->hash()));
     }
 
     private function redirectAfterAuthentication(): RedirectResponse

@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class AccountManagementService
 {
+    public function __construct(private AccountSessionRevoker $sessions) {}
+
     public function canManage(User $admin, User $target): bool
     {
         return $admin->role === User::ROLE_ADMIN
@@ -45,7 +47,11 @@ class AccountManagementService
             }
 
             $account->setAttribute($field, $opposite($current));
-            $account->save();
+            if ($field === 'is_active' && ! $account->is_active) {
+                $this->sessions->revoke($account);
+            } else {
+                $account->save();
+            }
 
             return true;
         }, 3);

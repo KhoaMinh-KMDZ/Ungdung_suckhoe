@@ -97,6 +97,8 @@ class AdminDashboardTest extends TestCase
         $this->assertFalse(Cache::has(AdminDashboardStats::ACCOUNTS_CACHE_KEY));
         $member = User::whereEmail('new-member@healthapp.test')->sole();
 
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertViewHas('stats.total_users', 1);
         $this->patch(route('admin.users.toggle-role', $member), ['expected_role' => 'user'])
             ->assertRedirect(route('admin.users.index'));

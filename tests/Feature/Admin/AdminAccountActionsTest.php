@@ -27,12 +27,14 @@ class AdminAccountActionsTest extends TestCase
 
             $target->refresh();
             $this->assertFalse($target->is_active);
-            $this->assertSame($before->only(['role', 'name', 'email', 'password', 'remember_token']),
-                $target->only(['role', 'name', 'email', 'password', 'remember_token']));
+            $this->assertSame($before->only(['role', 'name', 'email', 'password']),
+                $target->only(['role', 'name', 'email', 'password']));
+            $this->assertNotSame($before->remember_token, $target->remember_token);
 
             $this->patch($action, ['is_active' => false])
                 ->assertRedirect($destination)->assertSessionHas('success');
             $this->assertTrue($target->fresh()->is_active);
+            $this->assertSame($target->remember_token, $target->fresh()->remember_token);
         }
     }
 
