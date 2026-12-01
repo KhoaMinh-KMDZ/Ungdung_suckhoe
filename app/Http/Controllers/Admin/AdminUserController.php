@@ -58,14 +58,14 @@ class AdminUserController extends Controller
         $expected = $request->validated('expected_active');
         $changed = $this->accounts->toggleStatus($request->user(), $user, $expected === null ? null : (int) $expected === 1);
 
-        return $this->redirectAfterToggle($request, $changed, 'Đã cập nhật trạng thái tài khoản.');
+        return $this->redirectAfterToggle($request, $changed, __('khoa_admin.accounts.status_updated', [], 'vi'));
     }
 
     public function toggleRole(ToggleAccountRequest $request, User $user): RedirectResponse
     {
         $changed = $this->accounts->toggleRole($request->user(), $user, $request->validated('expected_role'));
 
-        return $this->redirectAfterToggle($request, $changed, 'Đã cập nhật vai trò tài khoản.');
+        return $this->redirectAfterToggle($request, $changed, __('khoa_admin.accounts.role_updated', [], 'vi'));
     }
 
     /** @return array{q: string, role: string, status: string} */
@@ -100,6 +100,6 @@ class AdminUserController extends Controller
 
         return $changed
             ? $response->with('success', $successMessage)
-            : $response->with('warning', 'Thông tin tài khoản đã thay đổi. Vui lòng kiểm tra lại trước khi thao tác.');
+            : $response->with('warning', __('khoa_admin.accounts.stale', [], 'vi'));
     }
 }

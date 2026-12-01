@@ -20,8 +20,8 @@ class ToggleAccountRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'expected_active.in' => 'Trạng thái tài khoản trong yêu cầu không hợp lệ.',
-            'expected_role.in' => 'Vai trò tài khoản trong yêu cầu không hợp lệ.',
+            'expected_active.in' => __('khoa_admin.accounts.validation.invalid_status', [], 'vi'),
+            'expected_role.in' => __('khoa_admin.accounts.validation.invalid_role', [], 'vi'),
         ];
     }
 }
