@@ -19,7 +19,7 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')
-                ->with('account_locked', 'Vui lòng liên hệ quản trị viên.');
+                ->with('account_locked', __('khoa_auth.login.locked', [], 'vi'));
         }
 
         return $next($request);

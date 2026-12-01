@@ -28,7 +28,7 @@ class AuthController extends Controller
             $user->save();
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
-                'email' => 'Email này đã được đăng ký.',
+                'email' => __('khoa_auth.register.duplicate_email', [], 'vi'),
             ]);
         }
 
@@ -47,7 +47,7 @@ class AuthController extends Controller
             $seconds = RateLimiter::availableIn($key);
 
             throw ValidationException::withMessages([
-                'auth' => "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau {$seconds} giây.",
+                'auth' => __('khoa_auth.login.throttle', ['seconds' => $seconds], 'vi'),
             ]);
         }
 
@@ -66,8 +66,8 @@ class AuthController extends Controller
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages($locked
-                ? ['account_locked' => 'Vui lòng liên hệ quản trị viên.']
-                : ['auth' => 'Email hoặc mật khẩu không đúng.']
+                ? ['account_locked' => __('khoa_auth.login.locked', [], 'vi')]
+                : ['auth' => __('khoa_auth.login.failed', [], 'vi')]
             );
         }
 
@@ -96,7 +96,7 @@ class AuthController extends Controller
 
             if (! hash_equals($account->getAuthPassword(), $current->getAuthPassword())) {
                 throw ValidationException::withMessages([
-                    'current_password' => 'Mật khẩu hiện tại đã thay đổi. Vui lòng thử lại.',
+                    'current_password' => __('khoa_auth.password.changed_since_validation', [], 'vi'),
                 ]);
             }
 
@@ -110,7 +110,7 @@ class AuthController extends Controller
         Auth::login($account, $remember);
 
         return redirect()->route('password.change')
-            ->with('success', 'Đã cập nhật mật khẩu.');
+            ->with('success', __('khoa_auth.password.updated', [], 'vi'));
     }
 
     private function currentDeviceIsRemembered(Request $request, User $account): bool

@@ -10,9 +10,9 @@ class BcryptPassword implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (strlen($value) > 72) {
-            $fail('Mật khẩu được dùng tối đa 72 byte.');
+            $fail(__('khoa_auth.password.too_many_bytes', [], 'vi'));
         } elseif (str_contains($value, "\0")) {
-            $fail('Mật khẩu chứa ký tự không hợp lệ.');
+            $fail(__('khoa_auth.password.invalid_character', [], 'vi'));
         }
     }
 }

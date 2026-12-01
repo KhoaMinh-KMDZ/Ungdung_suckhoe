@@ -28,6 +28,24 @@ class RegisterRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['email.unique' => 'Email này đã được đăng ký.'];
+        // Preserve the original framework wording for these existing forms.
+        return [
+            'email.unique' => __('khoa_auth.register.duplicate_email', [], 'vi'),
+            'required' => trans('validation.required', [], 'en'),
+            'string' => trans('validation.string', [], 'en'),
+            'email' => trans('validation.email', [], 'en'),
+            'min' => trans('validation.min.string', [], 'en'),
+            'max' => trans('validation.max.string', [], 'en'),
+            'confirmed' => trans('validation.confirmed', [], 'en'),
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => __('khoa_auth.original_attributes.name', [], 'vi'),
+            'email' => __('khoa_auth.original_attributes.email', [], 'vi'),
+            'password' => __('khoa_auth.original_attributes.password', [], 'vi'),
+        ];
     }
 }
