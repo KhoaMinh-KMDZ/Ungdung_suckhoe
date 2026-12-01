@@ -163,5 +163,6 @@ return [
         'password' => 'mật khẩu',
         'password_confirmation' => 'xác nhận mật khẩu',
         'current_password' => 'mật khẩu hiện tại',
+        'remember' => 'ghi nhớ đăng nhập',
     ],
 ];
