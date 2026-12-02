@@ -51,14 +51,7 @@
         <form method="POST" action="{{ $loginAction }}" data-submit-loading novalidate>
             @csrf
 
-            <x-form-field
-                name="email"
-                label="Email"
-                type="email"
-                placeholder="ban@example.com"
-                autocomplete="email"
-                :required="true"
-            />
+            <x-auth-email-field />
 
             <x-form-field
                 name="password"

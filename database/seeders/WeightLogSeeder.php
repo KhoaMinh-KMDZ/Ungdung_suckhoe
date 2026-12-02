@@ -11,8 +11,8 @@ class WeightLogSeeder extends DemoSeeder
     {
         $profiles = app(HealthProfileService::class);
         $today = CarbonImmutable::today('Asia/Ho_Chi_Minh');
-        $an = $this->demoUser(4, 'an@healthapp.test');
-        $binh = $this->demoUser(5, 'binh@healthapp.test');
+        $an = $this->demoUser(4, 'an@gmail.com');
+        $binh = $this->demoUser(5, 'binh@gmail.com');
 
         for ($days = 0; $days < 7; $days++) {
             $profiles->recordWeight($an, [

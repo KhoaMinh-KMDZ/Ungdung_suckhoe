@@ -8,12 +8,12 @@ use RuntimeException;
 class UserSeeder extends DemoSeeder
 {
     private const ACCOUNTS = [
-        1 => ['Quản Trị Viên', 'admin@healthapp.test', User::ROLE_ADMIN, true],
-        2 => ['HLV Nguyễn Hoàng', 'coach1@healthapp.test', User::ROLE_COACH, true],
-        3 => ['HLV Trần Lan', 'coach2@healthapp.test', User::ROLE_COACH, true],
-        4 => ['Lê Văn An', 'an@healthapp.test', User::ROLE_USER, true],
-        5 => ['Phạm Thị Bình', 'binh@healthapp.test', User::ROLE_USER, true],
-        6 => ['Võ Minh Chi', 'chi@healthapp.test', User::ROLE_USER, false],
+        1 => ['Quản Trị Viên', 'admin@gmail.com', User::ROLE_ADMIN, true],
+        2 => ['HLV Nguyễn Hoàng', 'coach1@gmail.com', User::ROLE_COACH, true],
+        3 => ['HLV Trần Lan', 'coach2@gmail.com', User::ROLE_COACH, true],
+        4 => ['Lê Văn An', 'an@gmail.com', User::ROLE_USER, true],
+        5 => ['Phạm Thị Bình', 'binh@gmail.com', User::ROLE_USER, true],
+        6 => ['Võ Minh Chi', 'chi@gmail.com', User::ROLE_USER, false],
     ];
 
     protected function seedDemo(): void

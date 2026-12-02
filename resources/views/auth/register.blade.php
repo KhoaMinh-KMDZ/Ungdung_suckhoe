@@ -43,15 +43,7 @@
                 :required="true"
             />
 
-            <x-form-field
-                name="email"
-                label="Email"
-                type="email"
-                placeholder="ban@example.com"
-                autocomplete="email"
-                hint="Mỗi địa chỉ email chỉ đăng ký một tài khoản."
-                :required="true"
-            />
+            <x-auth-email-field />
 
             <x-form-field
                 name="password"

@@ -14,12 +14,12 @@ Seeder demo chạy ở `local` hoặc `testing`, chặn database `health_fitness
 
 | ID | Tên | Email | Vai trò | Trạng thái |
 | --- | --- | --- | --- | --- |
-| 1 | Quản Trị Viên | `admin@healthapp.test` | Admin | Hoạt động |
-| 2 | HLV Nguyễn Hoàng | `coach1@healthapp.test` | Coach | Hoạt động |
-| 3 | HLV Trần Lan | `coach2@healthapp.test` | Coach | Hoạt động |
-| 4 | Lê Văn An | `an@healthapp.test` | User | Hoạt động |
-| 5 | Phạm Thị Bình | `binh@healthapp.test` | User | Hoạt động |
-| 6 | Võ Minh Chi | `chi@healthapp.test` | User | Đã khóa, dùng để kiểm thông báo khi đăng nhập |
+| 1 | Quản Trị Viên | `admin@gmail.com` | Admin | Hoạt động |
+| 2 | HLV Nguyễn Hoàng | `coach1@gmail.com` | Coach | Hoạt động |
+| 3 | HLV Trần Lan | `coach2@gmail.com` | Coach | Hoạt động |
+| 4 | Lê Văn An | `an@gmail.com` | User | Hoạt động |
+| 5 | Phạm Thị Bình | `binh@gmail.com` | User | Hoạt động |
+| 6 | Võ Minh Chi | `chi@gmail.com` | User | Đã khóa, dùng để kiểm thông báo khi đăng nhập |
 
 Mật khẩu của sáu tài khoản mẫu là `password`. An có 7 lần cân, Bình có 2 lần cân. Chi có hồ sơ mẫu và chưa có lần cân.
 

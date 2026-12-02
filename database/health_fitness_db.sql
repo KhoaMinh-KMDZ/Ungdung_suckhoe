@@ -15,11 +15,11 @@
 -- database đã import SQL; hãy dùng database riêng cho các migration và test.
 --
 -- Tài khoản demo:
---   admin@healthapp.test   (Admin)
---   coach1@healthapp.test  (Coach)   coach2@healthapp.test (Coach)
---   an@healthapp.test      (User - mục tiêu giảm cân, có dữ liệu 7 ngày)
---   binh@healthapp.test    (User - có Premium)
---   chi@healthapp.test     (User - đang bị khóa, is_active = 0, để test chặn đăng nhập)
+--   admin@gmail.com   (Admin)
+--   coach1@gmail.com  (Coach)   coach2@gmail.com (Coach)
+--   an@gmail.com      (User - mục tiêu giảm cân, có dữ liệu 7 ngày)
+--   binh@gmail.com    (User - có Premium)
+--   chi@gmail.com     (User - đang bị khóa, is_active = 0, để test chặn đăng nhập)
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS `health_fitness_db`
@@ -370,12 +370,12 @@ CREATE TABLE articles (
 
 -- ---------- users (id 1 admin | 2-3 coach | 4-6 user) ----------
 INSERT INTO users (id, name, email, password, role, is_active) VALUES
-(1,'Quản Trị Viên','admin@healthapp.test','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','admin',1),
-(2,'HLV Nguyễn Hoàng','coach1@healthapp.test','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','coach',1),
-(3,'HLV Trần Lan','coach2@healthapp.test','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','coach',1),
-(4,'Lê Văn An','an@healthapp.test','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','user',1),
-(5,'Phạm Thị Bình','binh@healthapp.test','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','user',1),
-(6,'Võ Minh Chi','chi@healthapp.test','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','user',0);
+(1,'Quản Trị Viên','admin@gmail.com','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','admin',1),
+(2,'HLV Nguyễn Hoàng','coach1@gmail.com','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','coach',1),
+(3,'HLV Trần Lan','coach2@gmail.com','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','coach',1),
+(4,'Lê Văn An','an@gmail.com','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','user',1),
+(5,'Phạm Thị Bình','binh@gmail.com','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','user',1),
+(6,'Võ Minh Chi','chi@gmail.com','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','user',0);
 
 -- ---------- health_profiles (ảnh chụp chỉ số mẫu dùng Mifflin-St Jeor) ----------
 -- BMR = 10 * cân nặng (kg) + 6.25 * chiều cao (cm) - 5 * tuổi + (nam: 5, nữ: -161).

@@ -33,12 +33,12 @@ class RegistrationTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         $response = $this->post(route('register.submit'), $this->registrationData([
-            'email' => '  MEMBER@healthapp.test  ',
+            'email' => '  MEMBER@gmail.com  ',
             'role' => User::ROLE_ADMIN,
             'is_active' => false,
         ]))->assertRedirect(route('home'));
 
-        $user = User::where('email', 'member@healthapp.test')->sole();
+        $user = User::where('email', 'member@gmail.com')->sole();
 
         $this->assertSame(User::ROLE_USER, $user->role);
         $this->assertTrue($user->is_active);
@@ -58,13 +58,13 @@ class RegistrationTest extends TestCase
 
     public function test_duplicate_email_is_rejected_after_normalization(): void
     {
-        User::factory()->create(['email' => 'member@healthapp.test']);
+        User::factory()->create(['email' => 'member@gmail.com']);
 
         $this->from(route('register'))->post(route('register.submit'), $this->registrationData([
-            'email' => '  MEMBER@HEALTHAPP.TEST  ',
+            'email' => '  MEMBER@GMAIL.COM  ',
         ]))->assertRedirect(route('register'))
             ->assertSessionHasErrors('email')
-            ->assertSessionHasInput('email', 'MEMBER@HEALTHAPP.TEST');
+            ->assertSessionHasInput('email', 'MEMBER@GMAIL.COM');
 
         $this->assertDatabaseCount('users', 1);
         $this->assertGuest();
@@ -101,7 +101,7 @@ class RegistrationTest extends TestCase
         $this->from(route('register'))->post(route('register.submit'), $this->registrationData([
             'password_confirmation' => 'different',
         ]))->assertSessionHasInput('name', 'Thành viên FitTrack')
-            ->assertSessionHasInput('email', 'member@healthapp.test')
+            ->assertSessionHasInput('email', 'member@gmail.com')
             ->assertSessionMissing('_old_input.password')
             ->assertSessionMissing('_old_input.password_confirmation');
     }
@@ -122,7 +122,7 @@ class RegistrationTest extends TestCase
     {
         return array_replace([
             'name' => 'Thành viên FitTrack',
-            'email' => 'member@healthapp.test',
+            'email' => 'member@gmail.com',
             'password' => 'pass12',
             'password_confirmation' => 'pass12',
         ], $overrides);

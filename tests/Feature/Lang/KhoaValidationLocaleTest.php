@@ -127,7 +127,7 @@ class KhoaValidationLocaleTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('errors.email.0', 'The email field is required.');
 
-        $this->postJson(route('login.submit'), ['email' => 'missing@healthapp.test', 'password' => 'wrong'])
+        $this->postJson(route('login.submit'), ['email' => 'missing@gmail.com', 'password' => 'wrong'])
             ->assertUnprocessable()
             ->assertJsonPath('errors.auth.0', 'Email hoặc mật khẩu không đúng.');
     }

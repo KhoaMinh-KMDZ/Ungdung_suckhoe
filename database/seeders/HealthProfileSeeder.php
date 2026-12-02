@@ -10,7 +10,7 @@ class HealthProfileSeeder extends DemoSeeder
     {
         $profiles = app(HealthProfileService::class);
 
-        $profiles->saveProfile($this->demoUser(4, 'an@healthapp.test'), [
+        $profiles->saveProfile($this->demoUser(4, 'an@gmail.com'), [
             'height_cm' => 172.0,
             'current_weight_kg' => 75.0,
             'target_weight_kg' => 70.0,
@@ -21,7 +21,7 @@ class HealthProfileSeeder extends DemoSeeder
             'water_goal_ml' => 2500,
         ], null);
 
-        $profiles->saveProfile($this->demoUser(5, 'binh@healthapp.test'), [
+        $profiles->saveProfile($this->demoUser(5, 'binh@gmail.com'), [
             'height_cm' => 160.0,
             'current_weight_kg' => 52.0,
             'target_weight_kg' => 55.0,
@@ -32,7 +32,7 @@ class HealthProfileSeeder extends DemoSeeder
             'water_goal_ml' => 2000,
         ], null);
 
-        $profiles->saveProfile($this->demoUser(6, 'chi@healthapp.test'), [
+        $profiles->saveProfile($this->demoUser(6, 'chi@gmail.com'), [
             'height_cm' => 165.0,
             'current_weight_kg' => 58.0,
             'target_weight_kg' => 58.0,

@@ -20,9 +20,14 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['bail', 'required', 'string', 'email', 'max:150'],
+            'email' => ['bail', 'required', 'string', 'email', 'max:150', 'ends_with:@gmail.com'],
             'password' => ['bail', 'required', 'string', new BcryptPassword],
             'remember' => ['sometimes', 'boolean'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['email.ends_with' => __('khoa_auth.email.gmail_required', [], 'vi')];
     }
 }

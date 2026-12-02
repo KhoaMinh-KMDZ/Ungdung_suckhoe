@@ -71,6 +71,40 @@
     });
   }
 
+  function initEmailDomainFeedback() {
+    document.querySelectorAll('[data-email-domain]').forEach((field) => {
+      const input = field.querySelector('input[type="email"]');
+      const feedback = field.querySelector('[data-email-domain-error]');
+      const serverError = field.querySelector('.invalid-feedback');
+      const expectedDomain = field.dataset.emailDomain;
+      const hintId = input.id + '_hint';
+
+      function validateDomain(finished) {
+        const email = input.value.trim().toLowerCase();
+        const at = email.lastIndexOf('@');
+        const domain = email.slice(at);
+        const invalid = at >= 0 && domain !== expectedDomain && (finished || !expectedDomain.startsWith(domain));
+
+        feedback.hidden = !invalid;
+        input.classList.toggle('is-invalid', invalid);
+        if (invalid) {
+          input.setAttribute('aria-invalid', 'true');
+        } else {
+          input.removeAttribute('aria-invalid');
+        }
+        input.setAttribute('aria-describedby', invalid ? feedback.id + ' ' + hintId : hintId);
+      }
+
+      input.addEventListener('input', () => {
+        serverError?.remove();
+        validateDomain(false);
+      });
+      input.addEventListener('blur', () => {
+        if (!serverError?.isConnected) validateDomain(true);
+      });
+    });
+  }
+
   // 2. Stable submit loading state + BFCache pageshow reset (preserving Chờ tích hợp locks)
   function resetSubmittingButtons() {
     document.querySelectorAll('form[data-submit-loading] button[type="submit"]').forEach((btn) => {
@@ -538,6 +572,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initPasswordToggles();
+    initEmailDomainFeedback();
     initSubmitLoading();
     initAvatarPreview();
     initConfirmModal();

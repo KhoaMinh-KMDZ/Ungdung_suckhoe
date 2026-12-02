@@ -90,12 +90,12 @@ class AdminDashboardTest extends TestCase
 
         $this->post(route('register.submit'), [
             'name' => 'New Member',
-            'email' => 'new-member@healthapp.test',
+            'email' => 'new-member@gmail.com',
             'password' => 'password',
             'password_confirmation' => 'password',
         ])->assertRedirect(route('home'));
         $this->assertFalse(Cache::has(AdminDashboardStats::ACCOUNTS_CACHE_KEY));
-        $member = User::whereEmail('new-member@healthapp.test')->sole();
+        $member = User::whereEmail('new-member@gmail.com')->sole();
 
         $this->flushSession();
         $this->app['auth']->forgetGuards();

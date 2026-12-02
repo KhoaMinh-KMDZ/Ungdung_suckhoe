@@ -40,11 +40,11 @@ class AdminUserListTest extends TestCase
 
     public function test_it_searches_name_and_email_case_insensitively_and_escapes_wildcards(): void
     {
-        $this->actingAs(User::factory()->admin()->create(['name' => 'Admin Sample', 'email' => 'admin@healthapp.test']));
-        $percent = User::factory()->create(['name' => 'ALPHA 100%', 'email' => 'first@healthapp.test']);
-        $underscore = User::factory()->create(['name' => 'a_b', 'email' => 'second@healthapp.test']);
-        $bang = User::factory()->create(['name' => 'Bang!mark', 'email' => 'custom-token@healthapp.test']);
-        User::factory()->create(['name' => 'Plain 1000 acb', 'email' => 'plain@healthapp.test']);
+        $this->actingAs(User::factory()->admin()->create(['name' => 'Admin Sample', 'email' => 'admin@gmail.com']));
+        $percent = User::factory()->create(['name' => 'ALPHA 100%', 'email' => 'first@gmail.com']);
+        $underscore = User::factory()->create(['name' => 'a_b', 'email' => 'second@gmail.com']);
+        $bang = User::factory()->create(['name' => 'Bang!mark', 'email' => 'custom-token@gmail.com']);
+        User::factory()->create(['name' => 'Plain 1000 acb', 'email' => 'plain@gmail.com']);
 
         foreach ([
             [' alpha ', $percent],

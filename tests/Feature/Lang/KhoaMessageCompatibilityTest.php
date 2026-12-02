@@ -12,7 +12,7 @@ class KhoaMessageCompatibilityTest extends TestCase
 
     public function test_wrong_credentials_set_the_original_error(): void
     {
-        $this->postJson(route('login.submit'), ['email' => 'missing@healthapp.test', 'password' => 'wrong'])
+        $this->postJson(route('login.submit'), ['email' => 'missing@gmail.com', 'password' => 'wrong'])
             ->assertUnprocessable()
             ->assertJsonPath('errors.auth.0', 'Email hoặc mật khẩu không đúng.');
     }
@@ -30,7 +30,7 @@ class KhoaMessageCompatibilityTest extends TestCase
     public function test_throttle_message_reports_the_actual_second_count(): void
     {
         $this->freezeTime();
-        $credentials = ['email' => 'missing@healthapp.test', 'password' => 'wrong'];
+        $credentials = ['email' => 'missing@gmail.com', 'password' => 'wrong'];
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->postJson(route('login.submit'), $credentials)->assertUnprocessable();
@@ -64,7 +64,7 @@ class KhoaMessageCompatibilityTest extends TestCase
 
         $this->postJson(route('register.submit'), [
             'name' => str_repeat('a', 101),
-            'email' => 'new@healthapp.test',
+            'email' => 'new@gmail.com',
             'password' => 'abcdef',
             'password_confirmation' => 'abcdef',
         ])->assertUnprocessable()

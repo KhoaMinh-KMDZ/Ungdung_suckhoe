@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'email' => [
+        'gmail_required' => 'Vui lòng nhập địa chỉ email kết thúc bằng @gmail.com.',
+    ],
     'register' => [
         'duplicate_email' => 'Email này đã được đăng ký.',
     ],

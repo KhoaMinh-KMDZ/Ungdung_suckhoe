@@ -35,12 +35,12 @@ class DemoSeederTest extends TestCase
         $this->assertDatabaseCount('weight_logs', 9);
 
         $sampleAccounts = [
-            1 => ['Quản Trị Viên', 'admin@healthapp.test', 'admin', true],
-            2 => ['HLV Nguyễn Hoàng', 'coach1@healthapp.test', 'coach', true],
-            3 => ['HLV Trần Lan', 'coach2@healthapp.test', 'coach', true],
-            4 => ['Lê Văn An', 'an@healthapp.test', 'user', true],
-            5 => ['Phạm Thị Bình', 'binh@healthapp.test', 'user', true],
-            6 => ['Võ Minh Chi', 'chi@healthapp.test', 'user', false],
+            1 => ['Quản Trị Viên', 'admin@gmail.com', 'admin', true],
+            2 => ['HLV Nguyễn Hoàng', 'coach1@gmail.com', 'coach', true],
+            3 => ['HLV Trần Lan', 'coach2@gmail.com', 'coach', true],
+            4 => ['Lê Văn An', 'an@gmail.com', 'user', true],
+            5 => ['Phạm Thị Bình', 'binh@gmail.com', 'user', true],
+            6 => ['Võ Minh Chi', 'chi@gmail.com', 'user', false],
         ];
 
         foreach ($sampleAccounts as $id => $expected) {
@@ -80,13 +80,13 @@ class DemoSeederTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $this->from(route('login'))->post(route('login.submit'), [
-            'email' => 'chi@healthapp.test', 'password' => 'password',
+            'email' => 'chi@gmail.com', 'password' => 'password',
         ])->assertRedirect(route('login'))->assertSessionHasErrors('account_locked');
         $this->assertGuest();
 
         $this->app['auth']->forgetGuards();
         $this->post(route('login.submit'), [
-            'email' => 'admin@healthapp.test', 'password' => 'password',
+            'email' => 'admin@gmail.com', 'password' => 'password',
         ])->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs(User::findOrFail(1));
@@ -137,7 +137,7 @@ class DemoSeederTest extends TestCase
 
     public function test_existing_account_at_a_reserved_id_is_not_overwritten(): void
     {
-        User::factory()->create(['id' => 3, 'email' => 'existing@healthapp.test']);
+        User::factory()->create(['id' => 3, 'email' => 'existing@gmail.com']);
 
         try {
             $this->seed(DatabaseSeeder::class);
@@ -147,7 +147,7 @@ class DemoSeederTest extends TestCase
         }
 
         $this->assertDatabaseCount('users', 1);
-        $this->assertDatabaseHas('users', ['id' => 3, 'email' => 'existing@healthapp.test']);
+        $this->assertDatabaseHas('users', ['id' => 3, 'email' => 'existing@gmail.com']);
         $this->assertDatabaseCount('health_profiles', 0);
     }
 

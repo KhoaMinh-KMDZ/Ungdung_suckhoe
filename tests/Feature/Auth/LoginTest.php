@@ -12,7 +12,7 @@ class LoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const EMAIL = 'member@healthapp.test';
+    private const EMAIL = 'member@gmail.com';
 
     protected function setUp(): void
     {
@@ -35,7 +35,7 @@ class LoginTest extends TestCase
         $this->withUnencryptedCookie($sessionCookie, $response->getCookie($sessionCookie, false)->getValue());
         $this->app['auth']->forgetGuards();
         $response = $this->post(route('login.submit'), [
-            'email' => '  MEMBER@HEALTHAPP.TEST  ',
+            'email' => '  MEMBER@GMAIL.COM  ',
             'password' => 'password',
         ])->assertRedirect(route('home'));
 
@@ -52,7 +52,7 @@ class LoginTest extends TestCase
     {
         User::factory()->create(['email' => self::EMAIL]);
 
-        foreach ([self::EMAIL, 'unknown@healthapp.test'] as $email) {
+        foreach ([self::EMAIL, 'unknown@gmail.com'] as $email) {
             $this->from(route('login'))->post(route('login.submit'), [
                 'email' => $email,
                 'password' => 'incorrect',
@@ -98,7 +98,7 @@ class LoginTest extends TestCase
             ])->assertSessionHasErrors(['auth' => 'Email hoặc mật khẩu không đúng.']);
         }
 
-        $credentials = ['email' => '  MEMBER@HEALTHAPP.TEST ', 'password' => 'password'];
+        $credentials = ['email' => '  MEMBER@GMAIL.COM ', 'password' => 'password'];
         $this->post(route('login.submit'), $credentials)
             ->assertSessionHasErrors('auth');
         $this->get(route('login'))->assertSee('Vui lòng thử lại sau')->assertSee('giây.');
