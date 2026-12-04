@@ -4,8 +4,8 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Exercise;
 use App\Models\User;
-use Database\Seeders\WorkoutCatalogSeeder;
 use App\Services\AdminDashboardStats;
+use Database\Seeders\WorkoutCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Nutrition;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMealLogRequest;
+use App\Http\Requests\UpdateMealLogRequest;
 use App\Models\Food;
+use App\Models\MealLog;
 use App\Services\NutritionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,12 +14,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use App\Http\Requests\UpdateMealLogRequest;
-use App\Models\MealLog;
 
 class MealLogController extends Controller
 {
-
     /**
      * Hiển thị nhật ký ăn uống và tổng hợp dinh dưỡng theo ngày.
      */
@@ -57,7 +56,6 @@ class MealLogController extends Controller
             'nutritionSummary'
         ));
     }
-
 
     /**
      * Hiển thị biểu mẫu ghi nhận bữa ăn.

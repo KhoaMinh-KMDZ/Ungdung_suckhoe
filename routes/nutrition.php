@@ -1,11 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\FoodController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Nutrition\MealLogController;
 use App\Http\Controllers\Nutrition\WaterLogController;
-
 use App\Http\Controllers\User\UserDashboardController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/dashboard', [UserDashboardController::class, 'index'])->middleware('auth')->name('dashboard');
 

@@ -115,5 +115,4 @@ class HealthCalculatorTest extends TestCase
         $this->assertSame(196.8, $results['tdee']);
         $this->assertSame(-303.2, $results['target_calories']);
     }
-
 }
