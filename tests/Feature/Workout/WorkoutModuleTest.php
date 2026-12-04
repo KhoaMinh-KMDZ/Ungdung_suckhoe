@@ -47,6 +47,17 @@ class WorkoutModuleTest extends TestCase
 
         // 20 phút × 6 kcal/phút = 120 kcal.
         $this->assertSame(120.0, (float) $log->calories_burned);
+        $other->workoutLogs()->create([
+            'exercise_id' => $exercise->id,
+            'log_date' => $date,
+            'duration_minutes' => 10,
+            'calories_burned' => 60,
+        ]);
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('caloriesBurnedToday', 120.0)
+            ->assertSee('Calo đốt từ tập luyện hôm nay:');
 
         $this->actingAs($other)
             ->delete(route('workout.logs.destroy', $log))

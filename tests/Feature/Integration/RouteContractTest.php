@@ -36,7 +36,7 @@ class RouteContractTest extends TestCase
         'workout.exercises.index', 'workout.logs.index', 'workout.plans.index',
         'admin.muscle-groups.index', 'admin.exercises.index', 'coach.workout-plans.index',
         'coach.workout-plans.create', 'membership.index', 'admin.membership-plans.index',
-        'dashboard', 'nutrition.meals.index', 'nutrition.water.index', 'admin.foods.index',
+        'dashboard', 'nutrition.meal-logs.index', 'nutrition.water-logs.index', 'admin.foods.index',
         'articles.index', 'admin.articles.index', 'coach.articles.index',
     ];
 

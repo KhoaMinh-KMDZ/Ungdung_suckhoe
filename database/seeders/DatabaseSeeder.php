@@ -12,7 +12,7 @@ class DatabaseSeeder extends DemoSeeder
             WeightLogSeeder::class,
             WorkoutCatalogSeeder::class,
             MembershipPlanSeeder::class,
-            // TODO(Thành): Thêm seeder dinh dưỡng và nước uống sau khi tích hợp.
+            FoodSeeder::class,
         ]);
     }
 }

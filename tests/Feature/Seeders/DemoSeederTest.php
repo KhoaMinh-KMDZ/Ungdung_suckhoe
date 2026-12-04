@@ -93,7 +93,7 @@ class DemoSeederTest extends TestCase
         $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('stats', [
             'total_users' => 3,
             'total_coaches' => 2,
-            'total_workout_logs' => null,
+            'total_workout_logs' => 0,
         ]);
     }
 

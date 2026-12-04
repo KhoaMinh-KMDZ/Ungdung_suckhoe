@@ -60,8 +60,8 @@ Mật khẩu của sáu tài khoản mẫu là `password`. An có 7 lần cân, 
 | Toàn | `membership.index` | GET | `auth` |
 | Toàn | `admin.membership-plans.index` | GET | `auth`, `role:admin` |
 | Thành | `dashboard` | GET | `auth` |
-| Thành | `nutrition.meals.index` | GET | `auth` |
-| Thành | `nutrition.water.index` | GET | `auth` |
+| Thành | `nutrition.meal-logs.index` | GET | `auth` |
+| Thành | `nutrition.water-logs.index` | GET | `auth` |
 | Thành | `admin.foods.index` | GET | `auth`, `role:admin` |
 | Thành | `articles.index` | GET | Mở cho mọi người |
 | Thành | `admin.articles.index` | GET | `auth`, `role:admin` |

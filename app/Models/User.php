@@ -109,4 +109,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserSubscription::class);
     }
+
+    /**
+     * Một người dùng có nhiều nhật ký ăn uống.
+     */
+    public function mealLogs(): HasMany
+    {
+        return $this->hasMany(MealLog::class);
+    }
+
+    /**
+     * Một người dùng có nhiều nhật ký uống nước.
+     */
+    public function waterLogs(): HasMany
+    {
+        return $this->hasMany(WaterLog::class);
+    }
 }

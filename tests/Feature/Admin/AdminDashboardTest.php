@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Exercise;
 use App\Models\User;
+use Database\Seeders\WorkoutCatalogSeeder;
 use App\Services\AdminDashboardStats;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class AdminDashboardTest extends TestCase
@@ -27,28 +27,27 @@ class AdminDashboardTest extends TestCase
             ->assertViewHas('stats', [
                 'total_users' => 2,
                 'total_coaches' => 0,
-                'total_workout_logs' => null,
+                'total_workout_logs' => 0,
             ])
-            ->assertSee('Chưa có dữ liệu')
+            ->assertDontSee('Chưa có dữ liệu')
             ->assertDontSee('Gói Premium đang hoạt động');
 
         User::factory()->coach()->inactive()->create();
         $this->get(route('admin.dashboard'))->assertViewHas('stats.total_coaches', 1);
     }
 
-    public function test_missing_workout_table_is_not_cached_and_existing_counts_expire_after_60_seconds(): void
+    public function test_workout_counts_use_the_real_table_and_expire_after_60_seconds(): void
     {
         $this->actingAs(User::factory()->admin()->create())
-            ->get(route('admin.dashboard'))->assertOk()->assertViewHas('stats.total_workout_logs', fn ($value) => $value === null);
-        $this->assertFalse(Cache::has(AdminDashboardStats::WORKOUT_LOGS_CACHE_KEY));
+            ->get(route('admin.dashboard'))->assertOk()->assertViewHas('stats.total_workout_logs', 0);
+        $this->assertTrue(Cache::has(AdminDashboardStats::WORKOUT_LOGS_CACHE_KEY));
 
-        Schema::create('workout_logs', function (Blueprint $table): void {
-            $table->id();
-        });
-        $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('stats.total_workout_logs', 0)
-            ->assertDontSee('Chưa có dữ liệu');
-
-        DB::table('workout_logs')->insert([['id' => 1], ['id' => 2]]);
+        $this->seed(WorkoutCatalogSeeder::class);
+        $exercise = Exercise::query()->firstOrFail();
+        User::factory()->create()->workoutLogs()->createMany([
+            ['exercise_id' => $exercise->id, 'log_date' => today(), 'duration_minutes' => 20, 'calories_burned' => 120],
+            ['exercise_id' => $exercise->id, 'log_date' => today(), 'duration_minutes' => 15, 'calories_burned' => 90],
+        ]);
         $this->travel(59)->seconds();
         $this->get(route('admin.dashboard'))->assertViewHas('stats.total_workout_logs', 0);
 
