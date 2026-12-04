@@ -103,4 +103,17 @@ class HealthCalculatorTest extends TestCase
         $this->assertSame(1111.8, $metrics['tdee']);
         $this->assertSame(611.8, $metrics['target_calories']);
     }
+
+    public function test_existing_formula_can_return_a_negative_target_at_the_profile_boundaries(): void
+    {
+        $reference = CarbonImmutable::parse('2026-12-01', 'Asia/Ho_Chi_Minh');
+        $results = (new HealthCalculatorService)->calculate(
+            100, 20, $reference->subYears(100), 'female', 'sedentary', 'lose', $reference,
+        );
+
+        $this->assertSame(164.0, $results['bmr']);
+        $this->assertSame(196.8, $results['tdee']);
+        $this->assertSame(-303.2, $results['target_calories']);
+    }
+
 }
