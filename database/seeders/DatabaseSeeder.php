@@ -11,6 +11,7 @@ class DatabaseSeeder extends DemoSeeder
             HealthProfileSeeder::class,
             WeightLogSeeder::class,
             WorkoutCatalogSeeder::class,
+            WorkoutPlanDemoSeeder::class,
             MembershipPlanSeeder::class,
             FoodSeeder::class,
         ]);
