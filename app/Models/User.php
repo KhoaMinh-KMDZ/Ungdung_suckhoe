@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Cache;
 
+
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -76,7 +77,7 @@ class User extends Authenticatable
 
     private static function invalidateAccountStatistics(self $user): void
     {
-        $user->getConnection()->afterCommit(fn () => Cache::forget(AdminDashboardStats::ACCOUNTS_CACHE_KEY));
+        $user->getConnection()->afterCommit(fn() => Cache::forget(AdminDashboardStats::ACCOUNTS_CACHE_KEY));
     }
 
     public function healthProfile(): HasOne
@@ -87,5 +88,25 @@ class User extends Authenticatable
     public function weightLogs(): HasMany
     {
         return $this->hasMany(WeightLog::class);
+    }
+
+    public function workoutLogs(): HasMany
+    {
+        return $this->hasMany(WorkoutLog::class, 'user_id');
+    }
+
+    public function coachedWorkoutPlans(): HasMany
+    {
+        return $this->hasMany(WorkoutPlan::class, 'coach_id');
+    }
+
+    public function workoutEnrollments(): HasMany
+    {
+        return $this->hasMany(UserWorkoutPlan::class, 'user_id');
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(UserSubscription::class);
     }
 }
