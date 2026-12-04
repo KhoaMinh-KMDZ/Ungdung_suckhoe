@@ -44,6 +44,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 });
 
 Route::get('/workout/exercises', [ExerciseLibraryController::class, 'index'])->name('workout.exercises.index');
+Route::get('/workout/exercises/{exercise}', [ExerciseLibraryController::class, 'show'])
+    ->whereNumber('exercise')
+    ->name('workout.exercises.show');
 
 Route::prefix('workout')->name('workout.')->middleware('auth')->group(function (): void {
     Route::get('/logs', [WorkoutLogController::class, 'index'])->name('logs.index');
@@ -83,3 +86,6 @@ Route::post('/membership/{membershipPlan}/activate', [MembershipController::clas
     ->whereNumber('membershipPlan')
     ->middleware('auth')
     ->name('membership.activate');
+Route::post('/membership/switch-free', [MembershipController::class, 'switchToFree'])
+    ->middleware('auth')
+    ->name('membership.switch-free');

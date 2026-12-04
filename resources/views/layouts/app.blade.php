@@ -32,13 +32,13 @@
             <div class="collapse navbar-collapse" id="ftPublicNav">
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
                     <li class="nav-item">
-                        <a class="nav-link fw-medium px-3" href="{{ url('/#tinh-nang') }}">Tính năng</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link fw-medium px-3" href="{{ url('/#huong-dan') }}">Cách bắt đầu</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link fw-medium px-3" href="{{ url('/#cong-cu-bmi') }}">Tính nhanh BMI</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium px-3" href="{{ url('/#tinh-nang') }}">Tính năng</a>
                     </li>
                     @if (\Illuminate\Support\Facades\Route::has('workout.exercises.index'))
                         <li class="nav-item">

@@ -43,6 +43,12 @@ Kiểm tra database thực tế bằng `php artisan db:show` trước khi chạy
 
 Đăng ký và đăng nhập dùng địa chỉ có đuôi `@gmail.com`. Ví dụ tài khoản demo `admin@gmail.com` hoặc `an@gmail.com`, cùng mật khẩu `password`.
 
+### Chạy bằng Virtual Host của Laragon
+
+Cấu hình mẫu trên máy demo dùng `http://fittrack.test:8080`. Đặt `ServerName fittrack.test` và trỏ `DocumentRoot` cùng khối `<Directory>` vào thư mục `public/` của bản FitTrack trên máy mình. Cổng trong Virtual Host phải khớp cổng Apache đang nghe. Nếu thiết lập tên miền thủ công, thêm `127.0.0.1 fittrack.test` vào file hosts của Windows, rồi reload Apache.
+
+Trong `.env`, đặt `APP_URL=http://fittrack.test:8080` nếu dùng đúng tên và cổng trên. Chạy `php artisan config:clear` sau khi đổi. Khi dùng cổng HTTP mặc định 80, mở `http://fittrack.test` và đặt `APP_URL` theo địa chỉ đó.
+
 ## Seed dữ liệu demo
 
 Sau khi chạy migration trên DB local `health_fitness_dev`, dùng `php artisan db:seed` để tạo sáu tài khoản mẫu, hồ sơ và cân nặng, danh mục bài tập và thực phẩm, giáo án miễn phí và Premium, gói hội viên, bài viết. Với DB đã có seed tài khoản và danh mục, dùng `php artisan db:seed --class=WorkoutPlanDemoSeeder` hoặc `php artisan db:seed --class=ArticleDemoSeeder` để bổ sung riêng hai nhóm mẫu. Nếu dùng file SQL, import vào DB demo riêng `health_fitness_db` theo phần cài đặt.

@@ -47,9 +47,23 @@ class WorkoutLogController extends Controller
         return view('workout.logs.index', compact('logs', 'totals', 'date', 'period', 'from', 'to'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return $this->form(new WorkoutLog(['log_date' => today()->toDateString()]));
+        $selectedExerciseId = $request->integer('exercise_id');
+        $attributes = ['log_date' => today()->toDateString()];
+
+        if ($selectedExerciseId > 0 && Exercise::query()->available()->whereKey($selectedExerciseId)->exists()) {
+            $attributes['exercise_id'] = $selectedExerciseId;
+        }
+
+        foreach (['duration_minutes', 'sets', 'reps'] as $field) {
+            $val = $request->integer($field);
+            if ($val > 0) {
+                $attributes[$field] = $val;
+            }
+        }
+
+        return $this->form(new WorkoutLog($attributes), $this->safeReturnTo($request));
     }
 
     public function store(StoreWorkoutLogRequest $request): RedirectResponse
@@ -81,7 +95,7 @@ class WorkoutLogController extends Controller
         return redirect()->route('workout.logs.index', ['date' => $date])->with('success', 'Đã xóa buổi tập.');
     }
 
-    private function form(WorkoutLog $workoutLog): View
+    private function form(WorkoutLog $workoutLog, ?string $returnTo = null): View
     {
         $query = Exercise::query()->available();
 
@@ -90,8 +104,32 @@ class WorkoutLogController extends Controller
         }
 
         $exercises = $query->orderBy('name')->get(['id', 'name', 'calories_per_min']);
+        $backUrl = $returnTo !== null
+            ? url($returnTo)
+            : route('workout.logs.index', ['date' => $workoutLog->log_date->toDateString()]);
 
-        return view('workout.logs.form', compact('workoutLog', 'exercises'));
+        return view('workout.logs.form', compact('workoutLog', 'exercises', 'backUrl', 'returnTo'));
+    }
+
+    private function safeReturnTo(Request $request): ?string
+    {
+        $raw = $request->input('return_to') ?? old('return_to');
+
+        if (! is_string($raw)) {
+            return null;
+        }
+
+        $raw = trim($raw);
+
+        if ($raw === '' || str_starts_with($raw, '//') || ! str_starts_with($raw, '/')) {
+            return null;
+        }
+
+        if (preg_match('#^/[a-zA-Z0-9/_\-\?=&\#%]+$#', $raw) !== 1) {
+            return null;
+        }
+
+        return $raw;
     }
 
     private function saveLog(FormRequest $request, WorkoutLog $workoutLog, string $message): RedirectResponse

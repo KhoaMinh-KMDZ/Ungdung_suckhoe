@@ -38,7 +38,7 @@ class WorkoutPlanController extends Controller
             ->latest('id')
             ->paginate(12);
 
-        $hasPremium = $user->subscriptions()->currentPremium()->exists();
+        $hasPremium = $user->role === User::ROLE_COACH || $user->subscriptions()->currentPremium()->exists();
 
         return view('workout.plans.index', compact('plans', 'levels', 'level', 'hasPremium'));
     }
@@ -55,10 +55,61 @@ class WorkoutPlanController extends Controller
 
         $this->authorizePremium($user, $workoutPlan);
 
-        $workoutPlan->load(['coach:id,name', 'days', 'items.exercise:id,name']);
+        $workoutPlan->load([
+            'coach:id,name',
+            'days',
+            'items.exercise:id,name,calories_per_min,muscle_group_id',
+            'items.exercise.muscleGroup:id,name',
+        ]);
 
         $itemsByDay = $workoutPlan->items->groupBy('day_number');
         $levels = Exercise::DIFFICULTIES;
+        $hasPremium = $user->role === User::ROLE_COACH || $user->subscriptions()->currentPremium()->exists();
+
+        $dayStats = [];
+        $totalMinutes = 0;
+        $totalCalories = 0;
+
+        foreach ($workoutPlan->days as $day) {
+            $dayItems = $itemsByDay->get($day->day_number, collect());
+            $dayMinutes = 0;
+            $dayCalories = 0.0;
+            $groupNames = [];
+
+            foreach ($dayItems as $item) {
+                $minutes = $item->duration_minutes
+                    ? (int) $item->duration_minutes
+                    : max(3, (int) round(((int) ($item->sets ?? 3)) * 2.5));
+                $rate = (float) ($item->exercise?->calories_per_min ?? 5.0);
+
+                $dayMinutes += $minutes;
+                $dayCalories += $minutes * $rate;
+
+                if ($item->exercise?->muscleGroup?->name) {
+                    $groupNames[] = $item->exercise->muscleGroup->name;
+                }
+            }
+
+            $uniqueGroups = array_values(array_unique($groupNames));
+            $coachTip = $this->coachTipForDay($uniqueGroups, $workoutPlan->level);
+
+            $dayStats[(int) $day->day_number] = [
+                'minutes' => $dayMinutes,
+                'calories' => (int) round($dayCalories),
+                'groups' => $uniqueGroups,
+                'coach_tip' => $coachTip,
+            ];
+
+            $totalMinutes += $dayMinutes;
+            $totalCalories += (int) round($dayCalories);
+        }
+
+        $dayCount = max(1, $workoutPlan->days->count());
+        $planTotals = [
+            'minutes' => $totalMinutes,
+            'avg_minutes' => (int) round($totalMinutes / $dayCount),
+            'calories' => $totalCalories,
+        ];
 
         $progress = $enrollment
             ? DB::table('user_workout_plan_progress')
@@ -79,7 +130,10 @@ class WorkoutPlanController extends Controller
             'levels',
             'enrollment',
             'progress',
-            'completedDayNumbers'
+            'completedDayNumbers',
+            'hasPremium',
+            'dayStats',
+            'planTotals'
         ));
     }
 
@@ -167,12 +221,34 @@ class WorkoutPlanController extends Controller
 
     private function authorizePremium(User $user, WorkoutPlan $plan): void
     {
-        if ($plan->is_premium) {
+        if ($plan->is_premium && $user->role !== User::ROLE_COACH) {
             abort_unless(
                 $user->subscriptions()->currentPremium()->exists(),
                 403,
                 'Bạn cần gói Premium còn hiệu lực để sử dụng giáo án này.'
             );
         }
+    }
+
+    /**
+     * @param  list<string>  $groupNames
+     */
+    private function coachTipForDay(array $groupNames, string $level): string
+    {
+        $joined = mb_strtolower(implode(' ', $groupNames));
+
+        if (str_contains($joined, 'yoga') || str_contains($joined, 'giãn cơ')) {
+            return 'Tập chậm rãi kết hợp thở sâu bằng mũi; giữ mỗi tư thế giãn 25–30 giây ở ngưỡng căng êm, không ép đau khớp.';
+        }
+
+        if (str_contains($joined, 'cardio')) {
+            return 'Khởi động động 5 phút trước khi vào nhịp; uống từng ngụm nước nhỏ giữa các hiệp và giãn cơ bắp chân 5 phút cuối buổi.';
+        }
+
+        if ($level === 'advanced') {
+            return 'Thực hiện 1–2 hiệp khởi động mức tạ nhẹ; nghỉ 75–90 giây giữa các hiệp chính và giữ lưng thẳng tuyệt đối ở các bài phức hợp.';
+        }
+
+        return 'Khởi động kỹ khớp vai – hông 5 phút; ưu tiên biên độ chuẩn, nghỉ 60 giây giữa mỗi hiệp và thở ra dứt khoát ở pha gắng sức.';
     }
 }

@@ -40,7 +40,7 @@ class RouteContractTest extends TestCase
         'articles.index', 'admin.articles.index', 'coach.articles.index',
     ];
 
-    public const PUBLIC_MODULE_ROUTES = ['workout.exercises.index', 'articles.index', 'articles.show'];
+    public const PUBLIC_MODULE_ROUTES = ['workout.exercises.index', 'workout.exercises.show', 'articles.index', 'articles.show'];
 
     public function test_all_khoa_routes_exist_and_module_routes_use_the_expected_methods_when_present(): void
     {

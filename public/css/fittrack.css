@@ -938,3 +938,9 @@ body {
     transition: none !important;
   }
 }
+
+/* Ẩn biểu tượng con mắt mặc định bên trong ô mật khẩu của Edge/IE vì giao diện đã có nút xem mật khẩu riêng kế bên */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

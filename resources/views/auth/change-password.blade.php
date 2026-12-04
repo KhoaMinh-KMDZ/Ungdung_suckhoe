@@ -2,7 +2,7 @@
     $role = auth()->user()->role ?? 'user';
     $layout = match ($role) {
         'admin' => 'layouts.admin',
-        'coach' => 'layouts.coach',
+        'coach' => session('workspace_area', 'coach') === 'coach' ? 'layouts.coach' : 'layouts.app',
         default => 'layouts.app',
     };
     // Chỉ bật gửi khi điểm nối xử lý đổi mật khẩu (password.change.update) đã sẵn sàng

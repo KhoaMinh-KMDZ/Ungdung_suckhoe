@@ -22,6 +22,11 @@
         </nav>
 
         <div class="pt-3 mt-3 border-top">
+            @if (\Illuminate\Support\Facades\Route::has('dashboard'))
+                <a href="{{ route('dashboard') }}" class="btn btn-ft-primary btn-sm w-100 mb-3">
+                    <i class="bi bi-person-workspace me-1" aria-hidden="true"></i>Vào khu vực người tập
+                </a>
+            @endif
             @if ($user)
                 <div class="d-flex align-items-center gap-2 px-2 mb-2">
                     <img src="{{ $avatarUrl }}"
@@ -57,6 +62,11 @@
                 @include('layouts.partials.coach-nav')
             </nav>
             <div class="pt-3 mt-3 border-top">
+                @if (\Illuminate\Support\Facades\Route::has('dashboard'))
+                    <a href="{{ route('dashboard') }}" class="btn btn-ft-primary btn-sm w-100 mb-2">
+                        <i class="bi bi-person-workspace me-1" aria-hidden="true"></i>Vào khu vực người tập
+                    </a>
+                @endif
                 <form method="POST" action="{{ $logoutRoute }}" class="m-0">
                     @csrf
                     <button type="submit"

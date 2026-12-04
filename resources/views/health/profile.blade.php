@@ -1,4 +1,10 @@
-@extends('layouts.app')
+@php
+    $layout = ((auth()->user()->role ?? 'user') === 'coach' && session('workspace_area', 'coach') === 'coach')
+        ? 'layouts.coach'
+        : 'layouts.app';
+@endphp
+
+@extends($layout)
 
 @section('title', 'Hồ sơ sức khỏe & Mục tiêu – FitTrack')
 @section('page_title', 'Hồ sơ sức khỏe')

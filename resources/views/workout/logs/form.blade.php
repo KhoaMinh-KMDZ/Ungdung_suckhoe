@@ -11,6 +11,10 @@
         <form method="POST" action="{{ $editing ? route('workout.logs.update', $workoutLog) : route('workout.logs.store') }}">
             @csrf
 
+            @if (!empty($returnTo))
+                <input type="hidden" name="return_to" value="{{ $returnTo }}">
+            @endif
+
             @if ($editing)
                 @method('PUT')
             @endif
@@ -49,7 +53,7 @@
             @endif
 
             <button type="submit" class="btn btn-ft-primary" @disabled($exercises->isEmpty())>{{ $editing ? 'Lưu thay đổi' : 'Lưu buổi tập' }}</button>
-            <a href="{{ route('workout.logs.index', ['date' => $workoutLog->log_date->toDateString()]) }}" class="btn btn-ft-outline">Quay lại</a>
+            <a href="{{ $backUrl ?? route('workout.logs.index', ['date' => $workoutLog->log_date->toDateString()]) }}" class="btn btn-ft-outline">Quay lại</a>
         </form>
     </div>
 </div>

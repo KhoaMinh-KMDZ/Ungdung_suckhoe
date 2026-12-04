@@ -15,9 +15,15 @@ class MembershipController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
+        $isCoach = $user->role === User::ROLE_COACH;
+
+        $coachPlan = $isCoach
+            ? MembershipPlan::query()->where('name', 'Coach/PT')->where('is_active', true)->first()
+            : null;
 
         $plans = MembershipPlan::query()
             ->where('is_active', true)
+            ->where('name', '!=', 'Coach/PT')
             ->orderBy('price')
             ->orderBy('id')
             ->get();
@@ -32,11 +38,15 @@ class MembershipController extends Controller
             ->latest('id')
             ->paginate(10);
 
-        return view('membership.index', compact('plans', 'current', 'history'));
+        return view('membership.index', compact('plans', 'current', 'history', 'isCoach', 'coachPlan'));
     }
 
     public function activate(Request $request, MembershipPlan $membershipPlan): RedirectResponse
     {
+        if ($request->user()->role === User::ROLE_COACH) {
+            return redirect()->route('membership.index')->with('success', 'Tài khoản Coach/PT đã có sẵn gói đặc quyền riêng.');
+        }
+
         $data = $request->validate(['request_id' => ['required', 'uuid']]);
 
         $created = DB::transaction(function () use ($request, $membershipPlan, $data): bool {
@@ -78,6 +88,37 @@ class MembershipController extends Controller
             'success',
             $created ? 'Đã kích hoạt gói Premium bằng thanh toán mô phỏng.'
                 : 'Giao dịch mô phỏng này đã được xử lý.'
+        );
+    }
+
+    public function switchToFree(Request $request): RedirectResponse
+    {
+        if ($request->user()->role === User::ROLE_COACH) {
+            return redirect()->route('membership.index')->with('success', 'Tài khoản Coach/PT sử dụng gói đặc quyền riêng.');
+        }
+
+        $switched = DB::transaction(function () use ($request): bool {
+            $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
+            $today = today()->toDateString();
+
+            $active = $user->subscriptions()->where('status', 'active');
+            if (! (clone $active)->exists()) {
+                return false;
+            }
+
+            (clone $active)->where('end_date', '<', $today)
+                ->update(['status' => 'expired']);
+
+            $active->update(['status' => 'cancelled']);
+
+            return true;
+        }, 3);
+
+        return redirect()->route('membership.index')->with(
+            'success',
+            $switched
+                ? 'Đã chuyển về gói Free.'
+                : 'Bạn đang sử dụng gói Free.'
         );
     }
 }
