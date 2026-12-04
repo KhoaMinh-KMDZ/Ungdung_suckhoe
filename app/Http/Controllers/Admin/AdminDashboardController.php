@@ -14,7 +14,7 @@ class AdminDashboardController extends Controller
         return view('admin.dashboard', [
             'stats' => $stats->get(),
             'recentUsers' => User::query()->latest('id')->limit(5)->get(['id', 'name', 'email', 'role', 'is_active']),
-            'premiumEnabled' => false,
+            'premiumEnabled' => true,
         ]);
     }
 }

@@ -28,9 +28,10 @@ class AdminDashboardTest extends TestCase
                 'total_users' => 2,
                 'total_coaches' => 0,
                 'total_workout_logs' => 0,
+                'active_premium' => 0,
             ])
             ->assertDontSee('Chưa có dữ liệu')
-            ->assertDontSee('Gói Premium đang hoạt động');
+            ->assertSee('Gói Premium đang hoạt động');
 
         User::factory()->coach()->inactive()->create();
         $this->get(route('admin.dashboard'))->assertViewHas('stats.total_coaches', 1);

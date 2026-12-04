@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Models\UserSubscription;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -13,7 +14,7 @@ class AdminDashboardStats
 
     public const WORKOUT_LOGS_CACHE_KEY = 'admin.stats.workout_logs';
 
-    /** @return array{total_users: int, total_coaches: int, total_workout_logs: int|null} */
+    /** @return array{total_users: int, total_coaches: int, total_workout_logs: int|null, active_premium: int} */
     public function get(): array
     {
         $accounts = Cache::remember(self::ACCOUNTS_CACHE_KEY, 300, fn () => User::query()
@@ -31,6 +32,8 @@ class AdminDashboardStats
             'total_users' => (int) ($accounts[User::ROLE_USER] ?? 0),
             'total_coaches' => (int) ($accounts[User::ROLE_COACH] ?? 0),
             'total_workout_logs' => $workoutLogs,
+            // Gói được kích hoạt ở module hội viên và có thể đổi hiệu lực khi sang ngày.
+            'active_premium' => UserSubscription::query()->currentPremium()->distinct()->count('user_id'),
         ];
     }
 }

@@ -94,6 +94,7 @@ class DemoSeederTest extends TestCase
             'total_users' => 3,
             'total_coaches' => 2,
             'total_workout_logs' => 0,
+            'active_premium' => 0,
         ]);
     }
 
