@@ -20,8 +20,8 @@ class RegistrationTest extends TestCase
             ->assertSee('action="'.route('register.submit').'"', false);
 
         $this->actingAs(User::factory()->create());
-        $this->get(route('register'))->assertRedirect(route('home'));
-        $this->post(route('register.submit'), $this->registrationData())->assertRedirect(route('home'));
+        $this->get(route('register'))->assertRedirect(route('dashboard'));
+        $this->post(route('register.submit'), $this->registrationData())->assertRedirect(route('dashboard'));
     }
 
     public function test_registration_hashes_the_password_and_ignores_submitted_role_and_status(): void
@@ -36,7 +36,7 @@ class RegistrationTest extends TestCase
             'email' => '  MEMBER@gmail.com  ',
             'role' => User::ROLE_ADMIN,
             'is_active' => false,
-        ]))->assertRedirect(route('home'));
+        ]))->assertRedirect(route('dashboard'));
 
         $user = User::where('email', 'member@gmail.com')->sole();
 
@@ -113,7 +113,7 @@ class RegistrationTest extends TestCase
         $this->post(route('register.submit'), $this->registrationData([
             'password' => $password,
             'password_confirmation' => $password,
-        ]))->assertRedirect(route('home'));
+        ]))->assertRedirect(route('dashboard'));
 
         $this->assertTrue(Hash::check($password, User::sole()->password));
     }

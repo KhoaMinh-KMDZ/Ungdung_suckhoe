@@ -8,6 +8,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Services\AccountSessionRevoker;
+use App\Support\PostAuthRedirect;
 use Illuminate\Auth\Recaller;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function register(RegisterRequest $request): RedirectResponse
+    public function register(RegisterRequest $request, PostAuthRedirect $redirect): RedirectResponse
     {
         $user = new User($request->safe()->only(['name', 'email', 'password']));
         $user->role = User::ROLE_USER;
@@ -35,10 +36,10 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return $this->redirectAfterAuthentication();
+        return redirect()->to($redirect->destination($request, Auth::user()));
     }
 
-    public function login(LoginRequest $request): RedirectResponse
+    public function login(LoginRequest $request, PostAuthRedirect $redirect): RedirectResponse
     {
         $credentials = $request->safe()->only(['email', 'password']);
         $key = 'auth.login:'.hash('sha256', $credentials['email'].'|'.$request->ip());
@@ -74,7 +75,7 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return $this->redirectAfterAuthentication();
+        return redirect()->to($redirect->destination($request, Auth::user()));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -125,12 +126,5 @@ class AuthController extends Controller
             && hash_equals((string) $account->getRememberToken(), $recaller->token())
             && (hash_equals($guard->hashPasswordForCookie($passwordHash), $recaller->hash())
                 || hash_equals($passwordHash, $recaller->hash()));
-    }
-
-    private function redirectAfterAuthentication(): RedirectResponse
-    {
-        // TODO: Khi có dashboard, đặt đích mặc định theo vai trò.
-        // user: dashboard, coach: coach.workout-plans.index, admin: admin.dashboard.
-        return redirect()->intended(route('home'));
     }
 }

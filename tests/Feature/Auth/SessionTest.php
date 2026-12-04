@@ -130,7 +130,7 @@ class SessionTest extends TestCase
             $credentials['remember'] = '1';
         }
 
-        return $this->post(route('login.submit'), $credentials)->assertRedirect(route('home'));
+        return $this->post(route('login.submit'), $credentials)->assertRedirect(route('dashboard'));
     }
 
     private function continueWithSession(TestResponse $response): void

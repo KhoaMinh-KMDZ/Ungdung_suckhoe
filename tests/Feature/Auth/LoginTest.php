@@ -37,15 +37,15 @@ class LoginTest extends TestCase
         $response = $this->post(route('login.submit'), [
             'email' => '  MEMBER@GMAIL.COM  ',
             'password' => 'password',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotSame($guestSession, session()->getId());
 
         $this->withUnencryptedCookie($sessionCookie, $response->getCookie($sessionCookie, false)->getValue());
         $this->app['auth']->forgetGuards();
-        $this->get(route('login'))->assertRedirect(route('home'));
-        $this->post(route('login.submit'), [])->assertRedirect(route('home'));
+        $this->get(route('login'))->assertRedirect(route('dashboard'));
+        $this->post(route('login.submit'), [])->assertRedirect(route('dashboard'));
     }
 
     public function test_unknown_email_and_wrong_password_have_the_same_error(): void
@@ -105,7 +105,7 @@ class LoginTest extends TestCase
         $this->assertGuest();
 
         $this->travel(61)->seconds();
-        $this->post(route('login.submit'), $credentials)->assertRedirect(route('home'));
+        $this->post(route('login.submit'), $credentials)->assertRedirect(route('dashboard'));
         $this->assertAuthenticated();
     }
 
@@ -123,7 +123,7 @@ class LoginTest extends TestCase
         $this->post(route('login.submit'), [
             'email' => self::EMAIL,
             'password' => 'password',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route('dashboard'));
         $this->assertSame(0, RateLimiter::attempts($key));
     }
 

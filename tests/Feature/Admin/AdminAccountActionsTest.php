@@ -152,7 +152,7 @@ class AdminAccountActionsTest extends TestCase
     private function login(User $user): string
     {
         $response = $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('dashboard'));
 
         return $response->getCookie(config('session.cookie'), false)->getValue();
     }

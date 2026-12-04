@@ -170,7 +170,7 @@ class SessionRevocationTest extends TestCase
         $this->useCookies([]);
         $response = $this->post(route('login.submit'), [
             'email' => $user->email, 'password' => 'password', 'remember' => $remember ? '1' : '0',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route($user->role === User::ROLE_ADMIN ? 'admin.dashboard' : 'dashboard'));
 
         return $this->browserSession($response, $remember);
     }

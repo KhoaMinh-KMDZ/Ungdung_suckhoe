@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
@@ -17,8 +18,13 @@ class RoleMiddleware
             throw new AuthenticationException;
         }
 
-        abort_unless(in_array($user->role, $roles, true), 403);
+        abort_unless(self::allows($user, ...$roles), 403);
 
         return $next($request);
+    }
+
+    public static function allows(User $user, string ...$roles): bool
+    {
+        return in_array($user->role, $roles, true);
     }
 }

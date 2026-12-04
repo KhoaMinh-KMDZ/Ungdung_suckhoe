@@ -87,7 +87,7 @@ class DemoSeederTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->post(route('login.submit'), [
             'email' => 'admin@gmail.com', 'password' => 'password',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route('admin.dashboard'));
 
         $this->assertAuthenticatedAs(User::findOrFail(1));
         $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('stats', [

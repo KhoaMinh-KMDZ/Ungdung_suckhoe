@@ -92,7 +92,7 @@ class AdminDashboardTest extends TestCase
             'email' => 'new-member@gmail.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route('dashboard'));
         $this->assertFalse(Cache::has(AdminDashboardStats::ACCOUNTS_CACHE_KEY));
         $member = User::whereEmail('new-member@gmail.com')->sole();
 
@@ -126,7 +126,7 @@ class AdminDashboardTest extends TestCase
 
         $this->app['auth']->forgetGuards();
         $this->post(route('login.submit'), ['email' => $member->email, 'password' => 'password', 'remember' => '1'])
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('dashboard'));
 
         $this->assertNotNull($member->fresh()->remember_token);
         $this->assertSame(1, (int) Cache::get(AdminDashboardStats::ACCOUNTS_CACHE_KEY)['user']);

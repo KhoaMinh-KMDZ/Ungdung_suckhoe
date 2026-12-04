@@ -72,7 +72,7 @@ class ChangePasswordTest extends TestCase
         $user = User::factory()->create();
         $sessionCookie = config('session.cookie');
         $login = $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('dashboard'));
         $previousSession = session()->getId();
         $this->withUnencryptedCookie($sessionCookie, $login->getCookie($sessionCookie, false)->getValue());
         $this->app['auth']->forgetGuards();
@@ -97,7 +97,7 @@ class ChangePasswordTest extends TestCase
         $this->assertGuest();
 
         $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'new-password'])
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
     }
 
