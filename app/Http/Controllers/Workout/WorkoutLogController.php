@@ -36,7 +36,9 @@ class WorkoutLogController extends Controller
             $to = $from->copy()->addDays(6);
         }
 
-        $query = $request->user()->workoutLogs()->whereBetween('log_date', [$from->toDateString(), $to->toDateString()]);
+        $query = $request->user()->workoutLogs()
+            ->where('log_date', '>=', $from->toDateString())
+            ->where('log_date', '<', $to->copy()->addDay()->toDateString());
 
         $totals = (clone $query)->selectRaw('COALESCE(SUM(duration_minutes), 0) AS total_minutes, COALESCE(SUM(calories_burned), 0) AS total_calories')->first();
 

@@ -15,6 +15,7 @@ class WorkoutPlanController extends Controller
 {
     public function index(Request $request): View
     {
+        $user = $request->user();
         $levels = Exercise::DIFFICULTIES;
         $level = $request->query('level');
 
@@ -22,15 +23,22 @@ class WorkoutPlanController extends Controller
             $level = null;
         }
 
+        $enrolledPlanIds = $user->workoutEnrollments()
+            ->whereIn('status', ['active', 'completed'])
+            ->select('workout_plan_id');
+
         $plans = WorkoutPlan::query()
-            ->where('is_active', true)
-            ->when($level, fn ($query) => $query->where('level', $level))
+            ->where(function ($query) use ($enrolledPlanIds) {
+                $query->where('is_active', true)
+                    ->orWhereIn('id', $enrolledPlanIds);
+            })
+            ->when($level, fn($query) => $query->where('level', $level))
             ->with('coach:id,name')
             ->withCount('days')
             ->latest('id')
             ->paginate(12);
 
-        $hasPremium = $request->user()->subscriptions()->currentPremium()->exists();
+        $hasPremium = $user->subscriptions()->currentPremium()->exists();
 
         return view('workout.plans.index', compact('plans', 'levels', 'level', 'hasPremium'));
     }
@@ -54,15 +62,15 @@ class WorkoutPlanController extends Controller
 
         $progress = $enrollment
             ? DB::table('user_workout_plan_progress')
-                ->where('user_workout_plan_id', $enrollment->id)
-                ->first()
+            ->where('user_workout_plan_id', $enrollment->id)
+            ->first()
             : null;
 
         $completedDayNumbers = $enrollment
             ? $enrollment->completions()
-                ->pluck('day_number')
-                ->map(fn ($number) => (int) $number)
-                ->all()
+            ->pluck('day_number')
+            ->map(fn($number) => (int) $number)
+            ->all()
             : [];
 
         return view('workout.plans.show', compact(
