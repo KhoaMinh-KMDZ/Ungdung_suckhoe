@@ -8,7 +8,9 @@ use App\Models\Food;
 use App\Services\NutritionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use App\Http\Requests\UpdateMealLogRequest;
 use App\Models\MealLog;
@@ -84,8 +86,8 @@ class MealLogController extends Controller
         // Kiểm tra quyền chỉnh sửa nhật ký.
         Gate::authorize('update', $mealLog);
 
-        // Lấy danh sách thực phẩm đang hoạt động.
         $foods = Food::where('is_active', true)
+            ->orWhere('id', $mealLog->food_id)
             ->orderBy('name')
             ->get();
 
@@ -138,30 +140,32 @@ class MealLogController extends Controller
         string $id,
         NutritionService $nutritionService
     ): RedirectResponse {
-        // Tìm nhật ký cần cập nhật.
-        $mealLog = MealLog::findOrFail($id);
-
-        // Kiểm tra quyền chỉnh sửa nhật ký.
-        Gate::authorize('update', $mealLog);
-
-        // Lấy dữ liệu đã được kiểm tra hợp lệ.
         $data = $request->validated();
 
-        // Tìm thực phẩm đang được sử dụng.
-        $food = Food::where('is_active', true)
-            ->findOrFail($data['food_id']);
+        DB::transaction(function () use ($id, $data, $nutritionService): void {
+            $mealLog = MealLog::query()->lockForUpdate()->findOrFail($id);
+            Gate::authorize('update', $mealLog);
 
-        // Tính lại giá trị dinh dưỡng theo khẩu phần mới.
-        $nutritionData = $nutritionService->calculate(
-            $food,
-            (float) $data['quantity_g']
-        );
+            $changes = [
+                'log_date' => $data['log_date'],
+                'meal_type' => $data['meal_type'],
+            ];
+            $samePortion = (int) $mealLog->food_id === (int) $data['food_id']
+                && (float) $mealLog->quantity_g === (float) $data['quantity_g'];
 
-        // Cập nhật thông tin và giá trị dinh dưỡng.
-        $mealLog->update(array_merge([
-            'log_date' => $data['log_date'],
-            'meal_type' => $data['meal_type'],
-        ], $nutritionData));
+            if (! $samePortion) {
+                $food = Food::where('is_active', true)->lockForUpdate()->find($data['food_id']);
+                if ($food === null) {
+                    throw ValidationException::withMessages([
+                        'food_id' => 'Thực phẩm không tồn tại hoặc đã ngừng sử dụng.',
+                    ]);
+                }
+
+                $changes += $nutritionService->calculate($food, (float) $data['quantity_g']);
+            }
+
+            $mealLog->update($changes);
+        });
 
         // Quay lại danh sách và thông báo thành công.
         return redirect()

@@ -22,11 +22,11 @@ class UpdateMealLogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Thực phẩm phải tồn tại và đang được sử dụng.
+            // Controller kiểm tra trạng thái khi người dùng thay món hoặc khẩu phần.
             'food_id' => [
                 'required',
                 'integer',
-                Rule::exists('foods', 'id')->where('is_active', true),
+                Rule::exists('foods', 'id'),
             ],
 
             // Ngày ghi nhận không được nằm trong tương lai.

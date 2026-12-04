@@ -231,6 +231,28 @@ class MealLogTest extends TestCase
         $this->assertSame('19.50', $mealLog->fat);
     }
 
+    public function test_metadata_edit_preserves_the_nutrition_and_unit_of_an_archived_food(): void
+    {
+        $user = User::factory()->create();
+        $food = $this->makeFood();
+        $meal = $this->makeMealLog($user, $food);
+        $snapshot = $meal->only(['unit_at_log', 'calories', 'protein', 'carb', 'fat']);
+        $food->update(['unit' => '100ml', 'calories' => 300, 'is_active' => false]);
+
+        $this->actingAs($user)->get(route('nutrition.meal-logs.edit', $meal))->assertOk();
+        $this->put(route('nutrition.meal-logs.update', $meal), [
+            'food_id' => $food->id,
+            'log_date' => today()->subDay()->toDateString(),
+            'meal_type' => 'dinner',
+            'quantity_g' => $meal->quantity_g,
+        ])->assertRedirect(route('nutrition.meal-logs.index'))->assertSessionHasNoErrors();
+
+        $updated = $meal->fresh();
+        $this->assertSame($snapshot, $updated->only(array_keys($snapshot)));
+        $this->assertSame('dinner', $updated->meal_type);
+        $this->assertSame(today()->subDay()->toDateString(), $updated->log_date->toDateString());
+    }
+
     /**
      * Kiểm tra người dùng có thể xóa nhật ký của mình.
      */
