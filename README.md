@@ -26,11 +26,11 @@ Dùng PHP 8.2 trở lên, Composer và MySQL 8.0.16 trở lên. Bật `pdo_mysql
 
 Nếu PHP trên Windows báo `bootstrap/cache` hoặc `storage` không ghi được khi repo nằm trong OneDrive, dùng bản clone ở thư mục local ngoài OneDrive.
 
-1. Chạy `composer install` tại thư mục chứa `artisan`.
+1. Nếu tải ZIP từ GitHub, giải nén trước rồi mở thư mục chứa `artisan` trong VS Code hoặc Laragon Terminal. Chạy `composer install` tại thư mục đó.
 2. Tạo `.env` từ `.env.example` nếu máy chưa có file này. Trong PowerShell, dùng `Copy-Item .env.example .env`. Chạy `php artisan key:generate` một lần để tạo khóa riêng cho máy.
 3. Khởi động MySQL trong Laragon. Tạo database `health_fitness_dev` với `utf8mb4` và `utf8mb4_unicode_ci`, rồi điền cổng và thông tin kết nối thực tế vào `.env`.
-4. Chạy `php artisan config:clear`, sau đó `php artisan db:show` để xác minh Laravel đang kết nối `health_fitness_dev`. Khi đúng đích, chạy `php artisan migrate`.
-5. Trỏ document root của vhost Laragon vào `public/`. Có thể chạy `php artisan serve` và mở `http://127.0.0.1:8000` để kiểm trang chủ. Chạy `php artisan storage:link` khi cần phục vụ ảnh tải lên từ public disk.
+4. Chạy `php artisan config:clear` rồi `php artisan db:show` để xác minh database. Với `health_fitness_dev`, chạy `php artisan migrate` rồi `php artisan db:seed` nếu cần tài khoản mẫu. Nếu chọn import SQL, dùng `DB_DATABASE=health_fitness_db` và làm theo bảng bên dưới.
+5. Chạy `php artisan storage:link` để hiển thị ảnh tải lên. Với `php artisan serve`, dùng `APP_URL=http://127.0.0.1:8000` và mở địa chỉ đó. Nếu dùng domain Laragon, trỏ document root vào `public/` và đặt `APP_URL` theo domain thực tế. Nếu cổng 8000 bận, chạy `php artisan serve --port=8001` và cập nhật `APP_URL` sang cổng 8001.
 6. Chạy `composer test` để xóa config cache và kiểm trên SQLite in-memory. Có thể dùng `php artisan route:list` để xem route và `php artisan view:cache` để kiểm biên dịch Blade.
 
 | Mục đích | Database | Nguồn tạo bảng |

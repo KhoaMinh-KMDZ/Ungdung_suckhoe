@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\UserSubscription;
+use App\Models\WorkoutLog;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class AdminDashboardStats
@@ -23,9 +23,8 @@ class AdminDashboardStats
             ->pluck('total', 'role')
             ->all());
 
-        // TODO: Dùng model nhật ký tập của Toàn sau khi ghép module.
         $workoutLogs = Schema::hasTable('workout_logs')
-            ? Cache::remember(self::WORKOUT_LOGS_CACHE_KEY, 60, fn () => DB::table('workout_logs')->count())
+            ? Cache::remember(self::WORKOUT_LOGS_CACHE_KEY, 60, fn () => WorkoutLog::query()->count())
             : null;
 
         return [

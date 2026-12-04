@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('image',255)->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
-            
+
             //dòng này giúp cho người dùng có thể tìm kiếm bài tập theo nhóm cơ, độ khó và trạng thái hoạt động một cách nhanh chóng và hiệu quả hơn.
             $table->index(['muscle_group_id', 'difficulty', 'is_active'],'idx_ex_group_difficulty_active');
         });

@@ -41,5 +41,5 @@ class WorkoutPlan extends Model
         return $this->hasMany(WorkoutPlanItem::class, 'workout_plan_id')->orderBy('day_number')->orderBy('sort_order');
     }
 
-    
+
 }

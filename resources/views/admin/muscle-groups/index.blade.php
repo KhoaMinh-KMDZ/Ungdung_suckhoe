@@ -34,7 +34,7 @@
                         <td>{{ $group->is_active ? 'Đang hiển thị' : 'Đã ẩn' }}</td>
                         <td>
                             <a href="{{ route('admin.muscle-groups.edit', $group) }}" class="btn btn-sm btn-ft-outline">Sửa</a>
-                            <button type="button" class="btn btn-sm btn-outline-danger" data-confirm-trigger data-action="{{ route('admin.muscle-groups.destroy', $group) }}" 
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-confirm-trigger data-action="{{ route('admin.muscle-groups.destroy', $group) }}"
                             data-method="DELETE" data-title="Xác nhận xóa hoặc ẩn nhóm cơ">Xóa</button>
                         </td>
                     </tr>
