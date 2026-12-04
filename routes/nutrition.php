@@ -85,3 +85,5 @@ Route::prefix('nutrition')
         Route::delete('/water-logs/{id}', [WaterLogController::class, 'destroy'])
             ->name('water-logs.destroy');
     });
+
+require __DIR__.'/articles.php';

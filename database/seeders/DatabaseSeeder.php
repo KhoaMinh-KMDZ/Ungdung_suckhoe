@@ -14,6 +14,7 @@ class DatabaseSeeder extends DemoSeeder
             WorkoutPlanDemoSeeder::class,
             MembershipPlanSeeder::class,
             FoodSeeder::class,
+            ArticleDemoSeeder::class,
         ]);
     }
 }

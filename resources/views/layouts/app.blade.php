@@ -45,6 +45,11 @@
                             <a class="nav-link fw-medium px-3" href="{{ route('workout.exercises.index') }}">Thư viện bài tập</a>
                         </li>
                     @endif
+                    @if (\Illuminate\Support\Facades\Route::has('articles.index'))
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium px-3" href="{{ route('articles.index') }}">Bài viết</a>
+                        </li>
+                    @endif
                 </ul>
 
                 <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 pt-2 pt-lg-0">
