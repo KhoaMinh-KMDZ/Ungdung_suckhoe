@@ -28,7 +28,7 @@ Mật khẩu của sáu tài khoản mẫu là `password`. An có 7 lần cân, 
 - Khoa duy trì `routes/web.php`. Toàn thêm route vào `routes/workout.php`. Thành thêm route vào `routes/nutrition.php`. Hai file module được nạp cuối `web.php` và thừa hưởng nhóm `web`.
 - `EnsureUserIsActive` kiểm tài khoản đã đăng nhập ở nhóm `web`. Với khu `admin.*` dùng `auth` và `role:admin`. Với khu `coach.*` dùng `auth` và `role:coach` hoặc danh sách vai trò có Coach.
 - Thư viện bài tập và danh sách bài viết mở cho khách và người đã đăng nhập. Các route nghiệp vụ còn lại cần `auth`. Route thay đổi dữ liệu dùng POST, PUT, PATCH hoặc DELETE.
-- Sidebar có thể dùng `Route::has` để hiện link khi module có route. Controller gọi tên route đã có theo hợp đồng, tránh dùng `Route::has` để thay đổi luồng chuyển hướng. Sau đăng nhập/đăng ký, đích hiện tại là URL `intended` hoặc `home`. Trao đổi với Khoa trước khi đổi đích.
+- Sidebar có thể dùng `Route::has` để hiện link khi module có route. Controller gọi tên route đã có theo hợp đồng, tránh dùng `Route::has` để thay đổi luồng chuyển hướng. Sau đăng nhập/đăng ký, giữ URL `intended` nếu cùng origin, là route GET và hợp vai trò. Nếu không, dùng `dashboard` cho User, `coach.workout-plans.index` cho Coach và `admin.dashboard` cho Admin. Trang dành riêng cho khách không thể là đích.
 - Các route của Toàn và Thành bên dưới là tên giao diện đang chờ. Test kiểm đúng method khi module thêm route thực tế. Route hạ tầng `GET /up` không nằm trong bảng 33 tên giao diện.
 
 | Chủ | Tên route | Method | Middleware ngoài web |
@@ -99,7 +99,7 @@ Các mục cần hồ sơ trả về `null` khi hồ sơ chưa có. Nhật ký c
 
 `HealthCalculatorService::calculate()` nhận chiều cao, cân nặng, ngày sinh, giới tính, mức vận động, mục tiêu và ngày tham chiếu tùy chọn. `classifyBmi()` nhận BMI đã làm tròn. `HealthProfileService` cung cấp `saveProfile()`, `recordWeight()` và `deleteWeight()`. `syncFromWeightLogs()` là phương thức nội bộ, được gọi khi ghi hoặc xóa cân nặng. Dashboard đọc các cột đã lưu để cùng kết quả với hồ sơ.
 
-Admin dùng `DB::table('workout_logs')->count()` nếu có bảng. Khi ghép module tập luyện, nối với model của Toàn và quyết định cách vô hiệu cache sau khi ghi tập. Thống kê Premium chờ module hội viên.
+Admin dùng `DB::table('workout_logs')->count()` nếu có bảng. Khi ghép module tập luyện, nối với model của Toàn và quyết định cách vô hiệu cache sau khi ghi tập. Dashboard Admin đếm người dùng có Premium còn hạn qua `UserSubscription::currentPremium()`. Truy vấn chạy mỗi lần mở trang để phản ánh kích hoạt và thời điểm sang ngày.
 
 ## Migration, kiểm thử và Git
 
@@ -108,7 +108,7 @@ Admin dùng `DB::table('workout_logs')->count()` nếu có bảng. Khi ghép mod
 - Dùng `$this->app['auth']->forgetGuards()` giữa các request nếu ca kiểm cần đọc lại người dùng từ DB. Dùng `travelTo()` cho biên ngày và tuổi. CHECK của hồ sơ/cân nặng được thêm trên MySQL/MariaDB. SQLite chỉ dùng để kiểm tìm kiếm hoa thường ASCII và ký tự đại diện theo nghĩa đen. Kiểm tìm tiếng Việt có/không dấu trên MySQL theo collation.
 - Sau khi pull, chạy `composer install` nếu `composer.lock` đổi, rồi `php artisan migrate` trên DB dev. Trao đổi trước khi thêm package. Gộp cập nhật từ `dev` vào nhánh mình thường xuyên và chạy `php artisan test` trước khi mở PR.
 - Trên `SESSION_DRIVER=database`, đổi mật khẩu thu hồi các phiên cũ và giữ trình duyệt đang thực hiện. Khóa tài khoản thu hồi cả phiên và cookie ghi nhớ. Khi mở lại, người dùng đăng nhập mới. Các luồng này dùng bảng `sessions` và `users.remember_token` hiện có.
-- Mốc 7 đã gom thông báo vào `lang/vi`. Mốc 8 đã Việt hóa các lỗi validation và trang 419. Khoa còn chốt đích chuyển hướng theo vai trò và xem cách làm mới snapshot BMR/TDEE.
+- Mốc 7 đã gom thông báo vào `lang/vi`. Mốc 8 đã Việt hóa các lỗi validation và trang 419. Mốc 9 đã hoàn tất điều hướng theo vai trò và thống kê Premium. Xem `KHOA_QUYET_DINH_CALO.md` cho quyết định còn mở về calo mục tiêu.
 
 ## Thông báo tiếng Việt
 
