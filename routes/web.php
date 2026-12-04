@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Health\HealthProfileController;
 use App\Http\Controllers\Health\WeightLogController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\User\UserDashboardController;
 
 // Trang chủ và xác thực khách (Khoa).
 Route::view('/', 'welcome')->name('home');
@@ -19,6 +20,9 @@ Route::middleware('guest')->group(function (): void {
 
 // Phiên đăng nhập, hồ sơ và cân nặng (Khoa).
 Route::middleware('auth')->group(function (): void {
+    // Dashboard tổng quan dành cho người dùng đã đăng nhập.
+    Route::get('/dashboard', [UserDashboardController::class, 'index'])
+        ->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::view('/password/change', 'auth.change-password')->name('password.change');
     Route::put('/password/change', [AuthController::class, 'changePassword'])->name('password.change.update');

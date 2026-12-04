@@ -9,8 +9,8 @@
 <x-sidebar-link route="workout.plans.index" icon="bi-calendar2-week" label="Giáo án tập luyện" />
 
 <div class="ft-sidebar-section-label">Dinh dưỡng</div>
-<x-sidebar-link route="nutrition.meals.index" icon="bi-egg-fried" label="Nhật ký ăn uống" />
-<x-sidebar-link route="nutrition.water.index" icon="bi-droplet" label="Theo dõi uống nước" />
+<x-sidebar-link route="nutrition.meal-logs.index" icon="bi-egg-fried" label="Nhật ký ăn uống" />
+<x-sidebar-link route="nutrition.water-logs.index" icon="bi-droplet" label="Theo dõi uống nước" />
 <x-sidebar-link route="articles.index" icon="bi-journal-richtext" label="Kiến thức sức khỏe" :hide-if-missing="true" />
 <x-sidebar-link route="membership.index" icon="bi-stars" label="Gói hội viên" :hide-if-missing="true" />
 
