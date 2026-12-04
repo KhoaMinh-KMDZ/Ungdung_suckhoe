@@ -31,7 +31,8 @@ class StoreMealLogRequest extends FormRequest
             // Ngày ghi nhận không được nằm trong tương lai.
             'log_date' => [
                 'required',
-                'date',
+                'date_format:Y-m-d',
+                'after_or_equal:1000-01-01',
                 'before_or_equal:today',
             ],
 
@@ -63,7 +64,8 @@ class StoreMealLogRequest extends FormRequest
             'food_id.exists' => 'Thực phẩm không tồn tại hoặc đã ngừng sử dụng.',
 
             'log_date.required' => 'Vui lòng chọn ngày ghi nhận.',
-            'log_date.date' => 'Ngày ghi nhận không hợp lệ.',
+            'log_date.date_format' => 'Ngày ghi nhận không hợp lệ.',
+            'log_date.after_or_equal' => 'Ngày ghi nhận phải từ 01/01/1000 trở đi.',
             'log_date.before_or_equal' => 'Ngày ghi nhận không được nằm trong tương lai.',
 
             'meal_type.required' => 'Vui lòng chọn loại bữa ăn.',

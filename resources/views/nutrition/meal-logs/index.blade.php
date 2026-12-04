@@ -14,7 +14,7 @@
             </p>
         </div>
 
-        <a href="{{ route('nutrition.meal-logs.create') }}"
+        <a href="{{ route('nutrition.meal-logs.create', ['date' => $date]) }}"
             class="btn btn-ft-primary">
             <i class="bi bi-plus-circle me-1"></i>
             Ghi nhận bữa ăn
@@ -36,9 +36,12 @@
                     <input type="date"
                         name="date"
                         id="date"
-                        class="form-control"
-                        value="{{ $date }}"
-                        max="{{ now('Asia/Ho_Chi_Minh')->toDateString() }}">
+                        class="form-control @error('date') is-invalid @enderror"
+                        value="{{ $date }}" min="1000-01-01"
+                        max="{{ today()->toDateString() }}">
+                    @error('date')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="col-auto">
@@ -74,7 +77,12 @@
                         <h4 class="fw-bold mb-0">
                             {{ number_format($nutritionSummary['daily_totals']['calories'], 2) }}
                         </h4>
-                        <small class="text-muted">kcal</small>
+                        <small class="text-muted">
+                            kcal
+                            @if ($targetCalories !== null)
+                                / {{ number_format($targetCalories, 0, ',', '.') }} kcal (mục tiêu hiện tại)
+                            @endif
+                        </small>
                     </div>
                 </div>
 

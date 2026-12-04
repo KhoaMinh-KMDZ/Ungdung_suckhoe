@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Food;
 use App\Http\Requests\StoreFoodRequest;
 use App\Http\Requests\UpdateFoodRequest;
+use App\Models\Food;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class FoodController extends Controller
@@ -21,7 +22,7 @@ class FoodController extends Controller
 
         // Tìm kiếm thực phẩm theo tên.
         if ($request->filled('keyword')) {
-            $query->where('name', 'like', '%' . $request->keyword . '%');
+            $query->where('name', 'like', '%'.$request->keyword.'%');
         }
 
         // Lọc thực phẩm theo danh mục.
@@ -105,7 +106,6 @@ class FoodController extends Controller
     /**
      * Cập nhật thông tin thực phẩm.
      */
-
     public function update(UpdateFoodRequest $request, string $id)
     {
         $food = Food::findOrFail($id);
@@ -123,7 +123,7 @@ class FoodController extends Controller
 
         // Xóa ảnh cũ sau khi cập nhật thành công.
         if (
-            !empty($data['image']) &&
+            ! empty($data['image']) &&
             $oldImage &&
             str_starts_with($oldImage, 'foods/')
         ) {
@@ -138,27 +138,27 @@ class FoodController extends Controller
     /**
      * Ngừng sử dụng thực phẩm.
      */
-
     public function destroy(string $id)
     {
-        $food = Food::findOrFail($id);
+        $food = DB::transaction(function () use ($id): Food {
+            $food = Food::query()->lockForUpdate()->findOrFail($id);
 
-        // Kiểm tra thực phẩm đã được sử dụng trong nhật ký ăn uống.
-        if ($food->mealLogs()->exists()) {
-            $food->update([
-                'is_active' => false,
-            ]);
+            if ($food->mealLogs()->exists()) {
+                $food->update(['is_active' => false]);
+            } else {
+                $food->delete();
+            }
 
+            return $food;
+        }, 3);
+
+        if ($food->exists) {
             return redirect()
                 ->route('admin.foods.index')
                 ->with('success', 'Thực phẩm đã được ẩn vì đang được sử dụng trong nhật ký ăn uống.');
         }
 
-        // Nếu chưa được sử dụng thì có thể xóa thực phẩm.
         $image = $food->image;
-
-        $food->delete();
-
         // Xóa ảnh tương ứng nếu là ảnh được lưu trong thư mục foods.
         if ($image && str_starts_with($image, 'foods/')) {
             Storage::disk('public')->delete($image);

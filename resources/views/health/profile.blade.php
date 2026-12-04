@@ -18,7 +18,7 @@
     $bmi = $metrics['bmi'] ?? ($profile->bmi ?? null);
     $bmr = $metrics['bmr'] ?? ($profile->bmr ?? null);
     $tdee = $metrics['tdee'] ?? ($profile->tdee ?? null);
-    $targetCalories = $metrics['target_calories'] ?? ($profile->target_calories ?? null);
+    $targetCalories = $profile?->calorieTargetForDisplay();
 
     $bmiLabel = $metrics['bmi_label'] ?? null;
     $latestLog = $latestLog ?? null;
@@ -128,7 +128,7 @@
                     label="Calo mục tiêu"
                     :value="$targetCalories !== null ? number_format((float) $targetCalories, 0, ',', '.') : null"
                     :unit="$targetCalories !== null ? 'kcal/ngày' : null"
-                    hint="Gợi ý nạp hằng ngày để đạt mục tiêu"
+                    :hint="$targetCalories !== null ? 'Ước tính để tham khảo' : 'Chưa có mục tiêu phù hợp để hiển thị.'"
                     icon="bi-bullseye"
                     tone="success"
                 />

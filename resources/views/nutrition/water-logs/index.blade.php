@@ -14,12 +14,27 @@
             </p>
         </div>
 
-        <a href="{{ route('nutrition.water-logs.create') }}"
+        <a href="{{ route('nutrition.water-logs.create', ['date' => $date]) }}"
             class="btn btn-ft-primary">
             <i class="bi bi-plus-circle me-1"></i>
             Ghi nhận uống nước
         </a>
     </div>
+
+    <form action="{{ route('nutrition.water-logs.index') }}" method="GET" class="row g-2 align-items-end mb-4">
+        <div class="col-sm-auto">
+            <label for="water-date" class="form-label fw-semibold">Ngày xem nhật ký</label>
+            <input id="water-date" class="form-control @error('date') is-invalid @enderror"
+                type="date" name="date" value="{{ $date }}" min="1000-01-01" max="{{ $today }}">
+            @error('date')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-ft-primary">Xem nhật ký</button>
+            <a href="{{ route('nutrition.water-logs.index') }}" class="btn btn-ft-outline">Hôm nay</a>
+        </div>
+    </form>
 
     {{-- Tổng quan lượng nước trong ngày --}}
     <div class="card border-0 shadow-sm mb-4">
@@ -27,9 +42,9 @@
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div>
-                    <h5 class="fw-bold mb-1">Lượng nước hôm nay</h5>
+                    <h5 class="fw-bold mb-1">Lượng nước trong ngày</h5>
                     <p class="text-muted small mb-0">
-                        Ngày {{ \Carbon\Carbon::parse($today)->format('d/m/Y') }}
+                        Ngày {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }}
                     </p>
                 </div>
 
@@ -42,7 +57,7 @@
                 <div class="col-md-5">
                     <div class="d-flex align-items-baseline gap-2">
                         <h2 class="fw-bold mb-0">
-                            {{ number_format($todayTotal) }}
+                            {{ number_format($dailyTotal) }}
                         </h2>
                         <span class="text-muted">ml đã uống</span>
                     </div>
@@ -92,7 +107,7 @@
                     <p class="text-muted small mt-2 mb-0">
                         @if ($waterProgress < 100)
                             Bạn còn
-                            {{ number_format(max((int) $waterGoal - $todayTotal, 0)) }}
+                            {{ number_format(max((int) $waterGoal - $dailyTotal, 0)) }}
                             ml để đạt mục tiêu.
                             @else
                             Bạn đã đạt hoặc vượt mục tiêu uống nước trong ngày.
@@ -135,7 +150,7 @@
                 <form action="{{ route('nutrition.water-logs.store') }}"
                     method="POST">
                     @csrf
-                    <input type="hidden" name="log_date" value="{{ $today }}">
+                    <input type="hidden" name="log_date" value="{{ $date }}">
                     <input type="hidden" name="amount_ml" value="200">
 
                     <button type="submit" class="btn btn-outline-primary">
@@ -148,7 +163,7 @@
                 <form action="{{ route('nutrition.water-logs.store') }}"
                     method="POST">
                     @csrf
-                    <input type="hidden" name="log_date" value="{{ $today }}">
+                    <input type="hidden" name="log_date" value="{{ $date }}">
                     <input type="hidden" name="amount_ml" value="250">
 
                     <button type="submit" class="btn btn-outline-primary">
@@ -161,7 +176,7 @@
                 <form action="{{ route('nutrition.water-logs.store') }}"
                     method="POST">
                     @csrf
-                    <input type="hidden" name="log_date" value="{{ $today }}">
+                    <input type="hidden" name="log_date" value="{{ $date }}">
                     <input type="hidden" name="amount_ml" value="500">
 
                     <button type="submit" class="btn btn-outline-primary">
@@ -179,7 +194,7 @@
                 method="POST">
                 @csrf
 
-                <input type="hidden" name="log_date" value="{{ $today }}">
+                <input type="hidden" name="log_date" value="{{ $date }}">
 
                 <label for="quick_amount_ml" class="form-label fw-semibold">
                     Nhập lượng nước tùy chỉnh (ml)
@@ -216,7 +231,7 @@
 
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
                 <div>
-                    <h5 class="fw-bold mb-1">Lịch sử uống nước</h5>
+                    <h5 class="fw-bold mb-1">Nhật ký uống nước trong ngày</h5>
                     <p class="text-muted small mb-0">
                         Danh sách các lần ghi nhận lượng nước đã uống.
                     </p>
@@ -293,7 +308,7 @@
                             <td colspan="4" class="text-center text-muted py-4">
                                 Chưa có nhật ký uống nước.
                                 <div class="mt-2">
-                                    <a href="{{ route('nutrition.water-logs.create') }}">
+                                    <a href="{{ route('nutrition.water-logs.create', ['date' => $date]) }}">
                                         Ghi nhận lượng nước đầu tiên
                                     </a>
                                 </div>

@@ -113,7 +113,7 @@
                             </p>
                             @else
                             <div class="alert alert-light border mb-0">
-                                Hãy thiết lập hồ sơ sức khỏe để theo dõi tiến độ Calo.
+                                {{ $healthProfile ? 'Chưa có mục tiêu phù hợp để hiển thị.' : 'Hãy thiết lập hồ sơ sức khỏe để theo dõi tiến độ Calo.' }}
                             </div>
                             @endif
                 </div>
@@ -320,11 +320,6 @@
                             {{ number_format($todayWaterTotal) }}
                         </h2>
                         <span class="text-muted">ml đã uống</span>
-                    </div>
-
-                    <div class="text-muted small mt-2">
-                        Calo đốt từ tập luyện hôm nay:
-                        <strong>{{ number_format($caloriesBurnedToday, 0) }} kcal</strong>
                     </div>
 
                     <div class="text-muted small mt-2">
@@ -540,7 +535,7 @@
         <div class="col-12 col-xl-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
-                    <h6 class="fw-bold mb-3">Calo nạp vào</h6>
+                    <h6 class="fw-bold mb-3">Calo nạp và calo đốt từ tập luyện</h6>
 
                     <div style="height: 280px;">
                         <canvas id="calorieChart"></canvas>
@@ -575,6 +570,7 @@
         const labels = @json($chartLabels);
         const weightData = @json($weightChartData);
         const calorieData = @json($calorieChartData);
+        const burnedData = @json($burnedChartData);
         const waterData = @json($waterChartData);
 
         // Cấu hình chung cho biểu đồ.
@@ -635,6 +631,11 @@
                     label: 'Calo nạp (kcal)',
                     data: calorieData,
                     backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                    borderRadius: 5
+                }, {
+                    label: 'Calo đốt từ tập luyện (kcal)',
+                    data: burnedData,
+                    backgroundColor: 'rgba(13, 110, 253, 0.65)',
                     borderRadius: 5
                 }]
             },

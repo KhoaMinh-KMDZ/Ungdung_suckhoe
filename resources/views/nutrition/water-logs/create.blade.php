@@ -33,7 +33,7 @@
                                name="log_date"
                                id="log_date"
                                class="form-control @error('log_date') is-invalid @enderror"
-                               value="{{ old('log_date', $today) }}"
+                               value="{{ old('log_date', $date) }}"
                                max="{{ $today }}"
                                required>
 
@@ -86,7 +86,7 @@
                         Lưu nhật ký
                     </button>
 
-                    <a href="{{ route('nutrition.water-logs.index') }}"
+                    <a href="{{ route('nutrition.water-logs.index', ['date' => $date]) }}"
                        class="btn btn-ft-outline">
                         <i class="bi bi-arrow-left me-1"></i>
                         Quay lại

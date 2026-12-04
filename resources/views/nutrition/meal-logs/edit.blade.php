@@ -46,19 +46,15 @@
 
                             <option value="">-- Chọn thực phẩm --</option>
 
-                            {{-- Thông báo nếu thực phẩm cũ đã ngừng sử dụng --}}
-                            @if ($mealLog->food && !$mealLog->food->is_active)
-                                <option value="" disabled selected>
-                                    {{ $mealLog->food->name }} (Đã ngừng sử dụng)
-                                </option>
-                            @endif
-
-                            {{-- Chỉ hiển thị thực phẩm đang hoạt động --}}
                             @foreach ($foods as $food)
                                 <option value="{{ $food->id }}"
-                                    {{ old('food_id', $mealLog->food?->is_active ? $mealLog->food_id : '') == $food->id ? 'selected' : '' }}>
+                                    {{ old('food_id', $mealLog->food_id) == $food->id ? 'selected' : '' }}>
                                     {{ $food->name }}
-                                    ({{ $food->category }} - {{ number_format($food->calories, 2) }} kcal/{{ $food->unit }})
+                                    @if ((int) $food->id === (int) $mealLog->food_id)
+                                        (Đơn vị đã ghi: {{ $mealLog->unit_at_log }}{{ $food->is_active ? '' : ' · Đã ngừng sử dụng' }})
+                                    @else
+                                        ({{ $food->category }} - {{ number_format($food->calories, 2) }} kcal/{{ $food->unit }})
+                                    @endif
                                 </option>
                             @endforeach
                         </select>
@@ -167,7 +163,7 @@
                         Lưu thay đổi
                     </button>
 
-                    <a href="{{ route('nutrition.meal-logs.index') }}"
+                    <a href="{{ route('nutrition.meal-logs.index', ['date' => $mealLog->log_date->toDateString()]) }}"
                        class="btn btn-ft-outline">
                         <i class="bi bi-arrow-left me-1"></i>
                         Quay lại

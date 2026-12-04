@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Nutrition;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreWaterLogRequest;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 use App\Http\Requests\UpdateWaterLogRequest;
 use App\Models\WaterLog;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class WaterLogController extends Controller
 {
@@ -17,50 +18,39 @@ class WaterLogController extends Controller
      */
     public function index(Request $request): View
     {
-        // Lấy người dùng đang đăng nhập.
+        Gate::authorize('viewAny', WaterLog::class);
+
         $user = $request->user();
+        $today = today()->toDateString();
+        $date = $this->selectedDate($request) ?? $today;
+        $dayLogs = $user->waterLogs()->whereDate('log_date', $date);
+        $dailyTotal = (int) (clone $dayLogs)->sum('amount_ml');
+        $waterLogs = $dayLogs
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
 
-        // Xác định ngày hiện tại theo múi giờ Việt Nam.
-        $today = now('Asia/Ho_Chi_Minh')->toDateString();
-
-        // Lấy danh sách nhật ký uống nước của người dùng.
-        $waterLogs = $user->waterLogs()
-            ->orderByDesc('log_date')
-            ->orderByDesc('created_at')
-            ->paginate(10);
-
-        // Tính tổng lượng nước đã uống trong ngày.
-        $todayTotal = (int) $user->waterLogs()
-            ->where('log_date', $today)
-            ->sum('amount_ml');
-
-        // Lấy mục tiêu uống nước từ hồ sơ sức khỏe.
         $waterGoal = (int) ($user->healthProfile?->water_goal_ml ?? 2000);
+        $waterProgress = $waterGoal > 0 ? round(($dailyTotal / $waterGoal) * 100, 1) : null;
 
-        // Tính tỷ lệ hoàn thành mục tiêu uống nước.
-        $waterProgress = $waterGoal !== null && (int) $waterGoal > 0
-            ? round(($todayTotal / (int) $waterGoal) * 100, 1)
-            : null;
-
-        // Trả dữ liệu đến giao diện.
         return view('nutrition.water-logs.index', compact(
             'waterLogs',
             'today',
-            'todayTotal',
+            'date',
+            'dailyTotal',
             'waterGoal',
-            'waterProgress'
+            'waterProgress',
         ));
     }
 
-    /**
-     * Hiển thị biểu mẫu ghi nhận lượng nước.
-     */
-    public function create(): View
+    public function create(Request $request): View
     {
-        // Lấy ngày hiện tại theo múi giờ Việt Nam.
-        $today = now('Asia/Ho_Chi_Minh')->toDateString();
+        Gate::authorize('create', WaterLog::class);
 
-        return view('nutrition.water-logs.create', compact('today'));
+        $today = today()->toDateString();
+        $date = $this->selectedDate($request) ?? $today;
+
+        return view('nutrition.water-logs.create', compact('today', 'date'));
     }
 
     /**
@@ -68,7 +58,8 @@ class WaterLogController extends Controller
      */
     public function store(StoreWaterLogRequest $request): RedirectResponse
     {
-        // Lấy dữ liệu đã được kiểm tra hợp lệ.
+        Gate::authorize('create', WaterLog::class);
+
         $data = $request->validated();
 
         // Lưu nhật ký gắn với tài khoản đang đăng nhập.
@@ -76,7 +67,7 @@ class WaterLogController extends Controller
 
         // Quay lại danh sách và thông báo thành công.
         return redirect()
-            ->route('nutrition.water-logs.index')
+            ->route('nutrition.water-logs.index', ['date' => $data['log_date']])
             ->with('success', 'Ghi nhận lượng nước thành công.');
     }
 
@@ -90,7 +81,8 @@ class WaterLogController extends Controller
             ->waterLogs()
             ->findOrFail($id);
 
-        // Trả dữ liệu đến giao diện chỉnh sửa.
+        Gate::authorize('update', $waterLog);
+
         return view('nutrition.water-logs.edit', compact('waterLog'));
     }
 
@@ -106,14 +98,17 @@ class WaterLogController extends Controller
             ->waterLogs()
             ->findOrFail($id);
 
-        // Cập nhật dữ liệu đã được kiểm tra hợp lệ.
-        $waterLog->update($request->validated());
+        Gate::authorize('update', $waterLog);
+
+        $data = $request->validated();
+        $waterLog->update($data);
 
         // Quay lại danh sách và thông báo thành công.
         return redirect()
-            ->route('nutrition.water-logs.index')
+            ->route('nutrition.water-logs.index', ['date' => $data['log_date']])
             ->with('success', 'Cập nhật nhật ký uống nước thành công.');
     }
+
     /**
      * Xóa nhật ký uống nước.
      */
@@ -124,12 +119,23 @@ class WaterLogController extends Controller
             ->waterLogs()
             ->findOrFail($id);
 
-        // Xóa nhật ký.
+        Gate::authorize('delete', $waterLog);
+
+        $date = $waterLog->log_date->toDateString();
         $waterLog->delete();
 
         // Quay lại danh sách và thông báo thành công.
         return redirect()
-            ->route('nutrition.water-logs.index')
+            ->route('nutrition.water-logs.index', ['date' => $date])
             ->with('success', 'Xóa nhật ký uống nước thành công.');
+    }
+
+    private function selectedDate(Request $request): ?string
+    {
+        return $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1000-01-01', 'before_or_equal:today'],
+        ], [
+            'date.*' => 'Vui lòng chọn một ngày hợp lệ, không nằm trong tương lai.',
+        ])['date'] ?? null;
     }
 }

@@ -64,7 +64,7 @@
                                name="log_date"
                                id="log_date"
                                class="form-control @error('log_date') is-invalid @enderror"
-                               value="{{ old('log_date', now()->toDateString()) }}"
+                               value="{{ old('log_date', $date) }}"
                                max="{{ now()->toDateString() }}"
                                required>
 
@@ -155,7 +155,7 @@
                         Lưu nhật ký
                     </button>
 
-                    <a href="{{ route('nutrition.meal-logs.index') }}"
+                    <a href="{{ route('nutrition.meal-logs.index', ['date' => $date]) }}"
                        class="btn btn-ft-outline">
                         <i class="bi bi-arrow-left me-1"></i>
                         Quay lại

@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\Food;
-use InvalidArgumentException;
 use App\Models\User;
+use InvalidArgumentException;
 
 class NutritionService
 {
@@ -38,7 +38,6 @@ class NutritionService
         ];
     }
 
-
     /**
      * Tổng hợp dinh dưỡng theo từng bữa và cả ngày.
      */
@@ -46,7 +45,7 @@ class NutritionService
     {
         // Chỉ lấy nhật ký của người dùng đang được truyền vào.
         $rows = $user->mealLogs()
-            ->where('log_date', $date)
+            ->whereDate('log_date', $date)
             ->selectRaw('
             meal_type,
             COUNT(*) AS items_count,

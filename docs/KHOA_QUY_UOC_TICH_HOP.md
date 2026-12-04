@@ -89,7 +89,7 @@ Mật khẩu của sáu tài khoản mẫu là `password`. An có 7 lần cân, 
 
 | Chỉ số | Nguồn |
 | --- | --- |
-| BMI, BMR, TDEE, calo mục tiêu | Các cột `bmi`, `bmr`, `tdee`, `target_calories` trong `health_profiles` của user hiện tại |
+| BMI, BMR, TDEE, calo mục tiêu | Các cột `bmi`, `bmr`, `tdee` trong `health_profiles`. Calo mục tiêu đi qua `calorieTargetForDisplay()` để áp dụng [quy tắc hiển thị chung](KHOA_QUYET_DINH_CALO.md) |
 | Cân nặng hiện tại và mục tiêu | `health_profiles.current_weight_kg`, `target_weight_kg`. Khi có nhật ký, lần cân mới nhất đồng bộ vào hồ sơ |
 | Biểu đồ cân nặng | `weight_logs` của user hiện tại theo `log_date`, dùng `weight_kg` |
 | Nước uống | Mục tiêu từ `health_profiles.water_goal_ml`, mặc định 2000 ml khi chưa có hồ sơ. Lượng đã uống từ `water_logs.amount_ml` |

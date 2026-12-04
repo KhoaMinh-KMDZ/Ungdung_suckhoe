@@ -38,7 +38,7 @@ class WaterLogTest extends TestCase
             ->assertSee('500 ml')
             ->assertDontSee('900 ml')
             ->assertViewHas('waterLogs', fn ($logs) => $logs->total() === 1)
-            ->assertViewHas('todayTotal', 500);
+            ->assertViewHas('dailyTotal', 500);
     }
 
     /**
@@ -72,7 +72,7 @@ class WaterLogTest extends TestCase
                 // Thử gửi ID tài khoản khác.
                 'user_id' => $otherUser->id,
             ])
-            ->assertRedirect(route('nutrition.water-logs.index'))
+            ->assertRedirect(route('nutrition.water-logs.index', ['date' => today()->toDateString()]))
             ->assertSessionHas('success');
 
         $waterLog = $user->waterLogs()->sole();
@@ -131,9 +131,20 @@ class WaterLogTest extends TestCase
         $this->actingAs($user)
             ->get(route('nutrition.water-logs.index'))
             ->assertOk()
-            ->assertViewHas('todayTotal', 500)
+            ->assertViewHas('dailyTotal', 500)
             ->assertViewHas('waterGoal', 2500)
-            ->assertViewHas('waterProgress', 20.0);
+            ->assertViewHas('waterProgress', 20.0)
+            ->assertViewHas('waterLogs', fn ($logs) => $logs->total() === 2);
+
+        $this->get(route('nutrition.water-logs.index', ['date' => $yesterday]))
+            ->assertOk()
+            ->assertViewHas('dailyTotal', 1000)
+            ->assertViewHas('waterProgress', 40.0)
+            ->assertViewHas('waterLogs', fn ($logs) => $logs->total() === 1)
+            ->assertSee('name="log_date" value="'.$yesterday.'"', false);
+
+        $this->post(route('nutrition.water-logs.store'), ['log_date' => $yesterday, 'amount_ml' => 250])
+            ->assertRedirect(route('nutrition.water-logs.index', ['date' => $yesterday]));
     }
 
     /**
@@ -162,7 +173,7 @@ class WaterLogTest extends TestCase
                 'user_id' => $otherUser->id,
             ]
         )
-            ->assertRedirect(route('nutrition.water-logs.index'))
+            ->assertRedirect(route('nutrition.water-logs.index', ['date' => today()->toDateString()]))
             ->assertSessionHas('success');
 
         $updatedLog = $waterLog->fresh();
@@ -191,7 +202,7 @@ class WaterLogTest extends TestCase
 
         $this->actingAs($user)
             ->delete(route('nutrition.water-logs.destroy', $waterLog->id))
-            ->assertRedirect(route('nutrition.water-logs.index'))
+            ->assertRedirect(route('nutrition.water-logs.index', ['date' => today()->toDateString()]))
             ->assertSessionHas('success');
 
         $this->assertDatabaseMissing('water_logs', [
@@ -273,6 +284,7 @@ class WaterLogTest extends TestCase
     {
         return [
             ['log_date', 'invalid-date'],
+            ['log_date', '0999-12-31'],
             ['log_date', '2099-12-31'],
             ['amount_ml', '0'],
             ['amount_ml', '-1'],

@@ -45,6 +45,20 @@ class HealthProfile extends Model
         return Attribute::set(fn (string|DateTimeInterface $date) => CarbonImmutable::parse($date)->toDateString());
     }
 
+    public function calorieTargetForDisplay(): ?float
+    {
+        $target = (float) $this->target_calories;
+        $adultCutoff = CarbonImmutable::today('Asia/Ho_Chi_Minh')->subYearsNoOverflow(18)->toDateString();
+
+        // Giới hạn hiển thị của FitTrack, không thay công thức hoặc snapshot.
+        if ($this->birth_date === null || $this->birth_date->toDateString() > $adultCutoff
+            || $target < max(1000, (float) $this->bmr)) {
+            return null;
+        }
+
+        return $target;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

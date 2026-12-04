@@ -11,7 +11,7 @@ Chạy `HealthCalculatorService` với ngày tham chiếu 01/12/2026 tại Việ
 
 Lưới 2.100 tổ hợp gồm hai giới, chiều cao 100/150/170/200/250 cm, cân nặng 20/45/60/75/100/150/300 kg, tuổi 13/18/30/60/85/100 và năm mức vận động. Công thức hiện tại cho 15 tổ hợp âm (0,71%) và 571 tổ hợp thấp hơn BMR (27,19%). Đây là tỷ lệ của lưới kiểm thử, không phải ước tính cho người dùng thật.
 
-## Hành vi hiện có
+## Hành vi trước khi sửa
 
 - Hồ sơ và Dashboard cá nhân hiển thị snapshot trong `health_profiles.target_calories`, kể cả số 0 hoặc âm. Hồ sơ mới chưa thiết lập hiển thị trạng thái thiếu dữ liệu.
 - `UserDashboardController` chỉ chia và tính phần trăm khi mục tiêu lớn hơn 0. Blade có điều kiện tương ứng cho thanh tiến độ, nên số 0 và âm không gây lỗi chia cho 0. Số dương thấp vẫn đi vào phần trăm như bình thường.
@@ -29,4 +29,10 @@ Lưới 2.100 tổ hợp gồm hai giới, chiều cao 100/150/170/200/250 cm, c
 
 Ở mốc tham chiếu, An 2.127,3, Bình 2.003,6 và Chi 2.007,7 kcal. Cả ba trên BMR tương ứng và trên ngưỡng giả định A, nên số hiển thị giữ nguyên theo A/B, C với cùng ngưỡng tham khảo, hoặc D nếu áp các điều kiện biên nêu trên. Cần chốt ngưỡng D/C trước khi khẳng định với một điều kiện khác.
 
-Đề xuất kỹ thuật để chốt demo là chọn C sau khi thống nhất quy tắc hiển thị, vì ít ảnh hưởng snapshot và không tự đặt mức calo mới. Mốc 9 chỉ phân tích và tái hiện.
+## Quy tắc hiển thị đã áp dụng
+
+Hồ sơ, Dashboard và Nhật ký ăn uống dùng chung `HealthProfile::calorieTargetForDisplay()`. Ba trang chỉ hiển thị ước tính và tính tiến độ khi người dùng đủ 18 tuổi tại ngày xem và snapshot ít nhất bằng giá trị lớn hơn giữa 1.000 kcal và BMR đã lưu. Với các ca khác, giao diện vẫn hiển thị nhật ký và các tổng nạp/đốt có sẵn.
+
+Đây là điều kiện để trình bày dữ liệu trong đồ án. Mốc 1.000 kcal được tham khảo từ giới hạn đầu vào của công cụ dành cho người trưởng thành; điều kiện so với BMR là quy tắc hiển thị riêng của FitTrack. Ngưỡng này không xác định lượng calo an toàn cho từng người. [NIDDK Body Weight Planner](https://www.niddk.nih.gov/health-information/weight-management/body-weight-planner/)
+
+Công thức, snapshot và dữ liệu bữa ăn giữ nguyên. Kiểm thử bao gồm mức âm, 0, dưới 1.000, dưới BMR, dưới 18 tuổi và đúng ngày đủ 18 tuổi.

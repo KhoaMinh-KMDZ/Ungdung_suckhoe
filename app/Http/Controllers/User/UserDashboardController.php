@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,7 +22,7 @@ class UserDashboardController extends Controller
 
         // Tổng hợp Calo và các chất dinh dưỡng trong ngày.
         $nutritionTotals = $user->mealLogs()
-            ->where('log_date', $today)
+            ->whereDate('log_date', $today)
             ->selectRaw('
                 COALESCE(SUM(calories), 0) AS calories,
                 COALESCE(SUM(protein), 0) AS protein,
@@ -33,7 +34,7 @@ class UserDashboardController extends Controller
         // Lấy danh sách bữa ăn trong ngày.
         $todayMeals = $user->mealLogs()
             ->with('food')
-            ->where('log_date', $today)
+            ->whereDate('log_date', $today)
             ->orderBy('created_at')
             ->get();
 
@@ -42,7 +43,7 @@ class UserDashboardController extends Controller
 
         // Tính tổng lượng nước đã uống trong ngày.
         $todayWaterTotal = (int) $user->waterLogs()
-            ->where('log_date', $today)
+            ->whereDate('log_date', $today)
             ->sum('amount_ml');
 
         // Lấy mục tiêu uống nước từ hồ sơ sức khỏe.
@@ -65,48 +66,43 @@ class UserDashboardController extends Controller
         $chartEndDate = now('Asia/Ho_Chi_Minh')->startOfDay();
 
         $chartDates = collect(range(6, 0))
-            ->map(fn($daysAgo) => $chartEndDate->copy()
+            ->map(fn ($daysAgo) => $chartEndDate->copy()
                 ->subDays($daysAgo)
                 ->toDateString());
 
         // Lấy cân nặng theo từng ngày của người dùng.
         $weightByDate = $user->weightLogs()
-            ->whereBetween('log_date', [
-                $chartDates->first(),
-                $chartDates->last(),
-            ])
-            ->pluck('weight_kg', 'log_date');
+            ->where('log_date', '>=', $chartDates->first())
+            ->where('log_date', '<', $chartEndDate->copy()->addDay()->toDateString())
+            ->selectRaw('DATE(log_date) AS day, weight_kg')
+            ->pluck('weight_kg', 'day');
 
         // Tổng hợp Calo nạp theo từng ngày.
         $caloriesByDate = $user->mealLogs()
-            ->whereBetween('log_date', [
-                $chartDates->first(),
-                $chartDates->last(),
-            ])
-            ->selectRaw('log_date, COALESCE(SUM(calories), 0) AS total')
-            ->groupBy('log_date')
-            ->pluck('total', 'log_date');
+            ->where('log_date', '>=', $chartDates->first())
+            ->where('log_date', '<', $chartEndDate->copy()->addDay()->toDateString())
+            ->selectRaw('DATE(log_date) AS day, COALESCE(SUM(calories), 0) AS total')
+            ->groupByRaw('DATE(log_date)')
+            ->pluck('total', 'day');
 
         // Tổng hợp lượng nước uống theo từng ngày.
         $waterByDate = $user->waterLogs()
-            ->whereBetween('log_date', [
-                $chartDates->first(),
-                $chartDates->last(),
-            ])
-            ->selectRaw('log_date, COALESCE(SUM(amount_ml), 0) AS total')
-            ->groupBy('log_date')
-            ->pluck('total', 'log_date');
+            ->where('log_date', '>=', $chartDates->first())
+            ->where('log_date', '<', $chartEndDate->copy()->addDay()->toDateString())
+            ->selectRaw('DATE(log_date) AS day, COALESCE(SUM(amount_ml), 0) AS total')
+            ->groupByRaw('DATE(log_date)')
+            ->pluck('total', 'day');
 
         // Nhãn ngày hiển thị trên biểu đồ.
         $chartLabels = $chartDates
-            ->map(fn($date) => \Carbon\Carbon::parse($date)->format('d/m'))
+            ->map(fn ($date) => Carbon::parse($date)->format('d/m'))
             ->values()
             ->all();
 
         // Dữ liệu biểu đồ cân nặng.
         // Ngày chưa ghi nhận cân nặng sẽ có giá trị null.
         $weightChartData = $chartDates
-            ->map(fn($date) => isset($weightByDate[$date])
+            ->map(fn ($date) => isset($weightByDate[$date])
                 ? (float) $weightByDate[$date]
                 : null)
             ->values()
@@ -114,24 +110,30 @@ class UserDashboardController extends Controller
 
         // Dữ liệu biểu đồ Calo nạp.
         $calorieChartData = $chartDates
-            ->map(fn($date) => (float) ($caloriesByDate[$date] ?? 0))
+            ->map(fn ($date) => (float) ($caloriesByDate[$date] ?? 0))
             ->values()
             ->all();
 
         // Dữ liệu biểu đồ lượng nước.
         $waterChartData = $chartDates
-            ->map(fn($date) => (int) ($waterByDate[$date] ?? 0))
+            ->map(fn ($date) => (int) ($waterByDate[$date] ?? 0))
             ->values()
             ->all();
 
-
-        $caloriesBurnedToday = (float) $user->workoutLogs()
-            ->where('log_date', '>=', $today)
+        $burnedByDate = $user->workoutLogs()
+            ->where('log_date', '>=', $chartDates->first())
             ->where('log_date', '<', $chartEndDate->copy()->addDay()->toDateString())
-            ->sum('calories_burned');
+            ->selectRaw('DATE(log_date) AS day, SUM(calories_burned) AS total')
+            ->groupByRaw('DATE(log_date)')
+            ->pluck('total', 'day');
+
+        $caloriesBurnedToday = (float) ($burnedByDate[$today] ?? 0);
+        $burnedChartData = $chartDates
+            ->map(fn ($date) => (float) ($burnedByDate[$date] ?? 0))
+            ->all();
 
         // Lấy mục tiêu Calo từ hồ sơ sức khỏe.
-        $targetCalories = $healthProfile?->target_calories;
+        $targetCalories = $healthProfile?->calorieTargetForDisplay();
 
         // Tính tỷ lệ hoàn thành mục tiêu Calo.
         $calorieProgress = $targetCalories !== null && (float) $targetCalories > 0
@@ -151,6 +153,7 @@ class UserDashboardController extends Controller
             'targetCalories',
             'calorieProgress',
             'caloriesBurnedToday',
+            'burnedChartData',
             'todayWaterTotal',
             'waterGoal',
             'waterProgress',

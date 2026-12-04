@@ -1,5 +1,7 @@
-PHÂN CÔNG NHIỆM VỤ – NHÓM 6
-ĐỀ TÀI 5: ỨNG DỤNG THEO DÕI SỨC KHỎE VÀ TẬP LUYỆN
+# FitTrack — Ứng dụng theo dõi sức khỏe và tập luyện
+
+Nhóm 6 · Đề tài 5 · Môn PHP lập trình mã nguồn mở
+
 Công nghệ: PHP / Laravel 12 • MySQL • Laragon • Composer • Chart.js | 3 vai trò: User – Coach/PT – Admin
 Ưu tiên bàn giao hồ sơ, nhật ký tập luyện, ăn uống, nước uống và dashboard cá nhân. Giáo án miễn phí làm trước Premium. Premium và bài viết là phần mở rộng.
 
@@ -15,9 +17,8 @@ Cả nhóm dùng chung một ứng dụng Laravel. Bắt đầu nhánh tính nă
 
 - Khoa đặt middleware ở [`app/Http/Middleware`](app/Http/Middleware). Controller quản trị của cả nhóm nằm trong [`app/Http/Controllers/Admin`](app/Http/Controllers/Admin). Toàn đặt controller giáo án của huấn luyện viên trong [`Coach`](app/Http/Controllers/Coach). Thành đặt controller dashboard cá nhân trong [`User`](app/Http/Controllers/User).
 - Cả nhóm dùng chung [`routes`](routes), [`app/Models`](app/Models), [`app/Http/Requests`](app/Http/Requests), [`app/Policies`](app/Policies) và [`app/Services`](app/Services). Khoa đặt `HealthCalculatorService.php` và Thành đặt `NutritionService.php` trong `app/Services`.
-- Đặt migration, seeder và factory theo tính năng trong [`database`](database). Bảng `users` cần có trước các bảng tham chiếu `user_id` hoặc `coach_id`. Đặt mã JavaScript của biểu đồ ở [`resources/js`](resources/js).
-- Phần mở rộng có sẵn chỗ cho [Premium](app/Http/Controllers/Membership) và [bài viết](app/Http/Controllers/Articles), cùng giao diện [gói hội viên](resources/views/membership) và [bài viết](resources/views/articles).
-- Các file `.gitkeep` giúp Git giữ thư mục trống. Khoa ghép bộ khung Laravel vào repo rồi làm xác thực để cả nhóm có thể chạy ứng dụng và tích hợp các phần còn lại.
+- Đặt migration, seeder và factory theo tính năng trong [`database`](database). Bảng `users` cần có trước các bảng tham chiếu `user_id` hoặc `coach_id`. Blade nạp JavaScript biểu đồ từ [`public/js`](public/js).
+- Các phần mở rộng gồm [Premium](app/Http/Controllers/Membership) và [bài viết](app/Http/Controllers/Articles), cùng giao diện [gói hội viên](resources/views/membership) và [bài viết](resources/views/articles).
 
 ## Cài đặt lần đầu trên Laragon
 
@@ -44,9 +45,21 @@ Kiểm tra database thực tế bằng `php artisan db:show` trước khi chạy
 
 ## Seed dữ liệu demo
 
-Sau khi chạy migration trên DB local `health_fitness_dev`, dùng `php artisan db:seed` để tạo sáu tài khoản mẫu, ba hồ sơ và nhật ký cân nặng. Nếu đang dùng DB dev riêng có thể xóa toàn bộ bảng, dùng `php artisan migrate:fresh --seed`. DB `health_fitness_db` demo dùng luồng import SQL.
+Sau khi chạy migration trên DB local `health_fitness_dev`, dùng `php artisan db:seed` để tạo sáu tài khoản mẫu, hồ sơ và cân nặng, danh mục bài tập và thực phẩm, giáo án miễn phí và Premium, gói hội viên, bài viết. Với DB đã có seed tài khoản và danh mục, dùng `php artisan db:seed --class=WorkoutPlanDemoSeeder` hoặc `php artisan db:seed --class=ArticleDemoSeeder` để bổ sung riêng hai nhóm mẫu. Nếu dùng file SQL, import vào DB demo riêng `health_fitness_db` theo phần cài đặt.
 
-Xem [Quy ước tích hợp và tài khoản demo](docs/KHOA_QUY_UOC_TICH_HOP.md) để biết tên route, middleware và cách kiểm thử chung.
+## Kịch bản demo
+
+Mật khẩu các tài khoản dưới đây là `password`. Chọn một cách tạo DB ở trên trước khi chạy thử.
+
+| Vai trò | Tài khoản | Luồng kiểm tra |
+| --- | --- | --- |
+| User | `an@gmail.com` | Mở hồ sơ, ghi cân nặng, ghi một buổi tập, thêm bữa ăn và +250 ml nước. Đổi ngày trên hai nhật ký ăn uống và uống nước rồi về Dashboard kiểm tổng và biểu đồ 7 ngày. |
+| User | `an@gmail.com` | Mở giáo án miễn phí và đánh dấu một buổi để xem tiến độ đổi. Mở giáo án Premium, kích hoạt gói bằng thanh toán mô phỏng rồi quay lại xem lịch tập. |
+| Coach | `coach1@gmail.com` | Quản lý giáo án, xem tiến độ học viên của mình, tạo bài viết nháp rồi xuất bản để khách xem. |
+| Admin | `admin@gmail.com` | Mở Dashboard quản trị, tìm tài khoản, xem các danh mục, gói hội viên và danh sách bài viết. |
+| User bị khóa | `chi@gmail.com` | Kiểm tra hệ thống từ chối đăng nhập dù mật khẩu đúng. |
+
+Premium dùng luồng thanh toán mô phỏng. Các chỉ số sức khỏe và calo hiển thị dưới dạng ước tính. Xem [Quy ước tích hợp và tài khoản demo](docs/KHOA_QUY_UOC_TICH_HOP.md) để biết tên route, middleware và cách kiểm thử chung.
 
 ## Quy ước triển khai
 
@@ -56,7 +69,9 @@ Xem [Quy ước tích hợp và tài khoản demo](docs/KHOA_QUY_UOC_TICH_HOP.md
 - Mỗi `workout_plan_days.day_number` là một buổi của toàn giáo án. Lấy `workout_plan_id` từ lượt đăng ký đã được Policy cho phép, rồi lưu vào bảng tick. Đọc số buổi và phần trăm từ `user_workout_plan_progress`. Các mẫu là lịch một tuần, trong đó An hoàn thành 2 trên 5 buổi.
 - Dashboard chỉ truy vấn nhật ký của người đang đăng nhập và cộng từng loại theo ngày. Hiển thị `unit_at_log` cho bữa ăn cũ và giữ calo, macro đã lưu. Khi đổi món, tạo lại thông tin dinh dưỡng của dòng theo món mới.
 
-Thành Viên 1: Nguyễn Minh Khoa – 2001240207
+## Phân công
+
+### Thành viên 1 · Nguyễn Minh Khoa – 2001240207
 Phụ trách: Khung hệ thống, Xác thực & Phân quyền, Hồ sơ sức khỏe (BMI/BMR/TDEE), Cân nặng & Admin Quản lý User
 Bảng MySQL phụ trách: users, health_profiles, weight_logs
 Nhiệm vụ:
@@ -83,7 +98,7 @@ Nhiệm vụ:
 •	Quản lý tài khoản: tìm kiếm theo tên/email, lọc theo vai trò, phân trang, khóa/mở tài khoản, cấp hoặc thu hồi quyền Coach/PT.
 
 
-Thành Viên 2: Phan Thái Toàn – 2001240505
+### Thành viên 2 · Phan Thái Toàn – 2001240505
 Phụ trách: Thư viện bài tập, Nhật ký tập luyện, Giáo án mẫu (Coach/PT) & Gói hội viên Premium
 Bảng MySQL phụ trách: muscle_groups, exercises, workout_logs, workout_plans, workout_plan_days, workout_plan_items, user_workout_plans, user_plan_day_completions, membership_plans, user_subscriptions
 Nhiệm vụ:
@@ -111,7 +126,7 @@ Nhiệm vụ:
 
 
 
-Thành Viên 3: Vũ Tiến Thành – 2044240312
+### Thành viên 3 · Vũ Tiến Thành – 2044240312
 Phụ trách: Thư viện thực phẩm, Nhật ký ăn uống & Calo/Macro, Uống nước, Dashboard biểu đồ, Bài viết & Testing
 Bảng MySQL phụ trách: foods, meal_logs, water_logs, articles
 Nhiệm vụ:

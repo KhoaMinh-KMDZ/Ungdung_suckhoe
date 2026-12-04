@@ -80,7 +80,7 @@ class MealLogTest extends TestCase
                 'calories' => 9999,
                 'protein' => 999,
             ])
-            ->assertRedirect(route('nutrition.meal-logs.index'))
+            ->assertRedirect(route('nutrition.meal-logs.index', ['date' => today()->toDateString()]))
             ->assertSessionHas('success');
 
         $mealLog = $user->mealLogs()->sole();
@@ -191,7 +191,7 @@ class MealLogTest extends TestCase
                 'quantity_g' => '200',
             ]
         )
-            ->assertRedirect(route('nutrition.meal-logs.index'))
+            ->assertRedirect(route('nutrition.meal-logs.index', ['date' => today()->toDateString()]))
             ->assertSessionHas('success');
 
         $updatedLog = $mealLog->fresh();
@@ -245,7 +245,7 @@ class MealLogTest extends TestCase
             'log_date' => today()->subDay()->toDateString(),
             'meal_type' => 'dinner',
             'quantity_g' => $meal->quantity_g,
-        ])->assertRedirect(route('nutrition.meal-logs.index'))->assertSessionHasNoErrors();
+        ])->assertRedirect(route('nutrition.meal-logs.index', ['date' => today()->subDay()->toDateString()]))->assertSessionHasNoErrors();
 
         $updated = $meal->fresh();
         $this->assertSame($snapshot, $updated->only(array_keys($snapshot)));
@@ -265,7 +265,7 @@ class MealLogTest extends TestCase
 
         $this->actingAs($user)
             ->delete(route('nutrition.meal-logs.destroy', $mealLog->id))
-            ->assertRedirect(route('nutrition.meal-logs.index'))
+            ->assertRedirect(route('nutrition.meal-logs.index', ['date' => today()->toDateString()]))
             ->assertSessionHas('success');
 
         $this->assertDatabaseMissing('meal_logs', [
@@ -312,6 +312,54 @@ class MealLogTest extends TestCase
     /**
      * Tạo thực phẩm phục vụ kiểm thử.
      */
+    public function test_selected_day_limits_both_the_rows_and_the_totals(): void
+    {
+        $user = User::factory()->create();
+        $todayFood = $this->makeFood(['name' => 'Món chỉ có hôm nay']);
+        $olderFood = $this->makeFood(['name' => 'Món chỉ có hôm qua']);
+        $yesterday = today()->subDay()->toDateString();
+        $this->makeMealLog($user, $todayFood);
+        $this->makeMealLog($user, $olderFood, ['log_date' => $yesterday, 'calories' => 42.5]);
+
+        $this->actingAs($user)->get(route('nutrition.meal-logs.index', ['date' => $yesterday]))
+            ->assertOk()->assertSee($olderFood->name)->assertDontSee($todayFood->name)
+            ->assertViewHas('nutritionSummary.daily_totals.calories', 42.5);
+
+        $this->get(route('nutrition.meal-logs.create', ['date' => $yesterday]))
+            ->assertOk()->assertViewHas('date', $yesterday);
+
+    }
+
+    public function test_large_portions_cannot_overflow_the_database_snapshot_columns(): void
+    {
+        $user = User::factory()->create();
+        $food = $this->makeFood(['calories' => 500]);
+        $this->actingAs($user);
+        $entry = [
+            'food_id' => $food->id,
+            'log_date' => today()->toDateString(),
+            'meal_type' => 'lunch',
+            'quantity_g' => '999999.9',
+        ];
+
+        $this->from(route('nutrition.meal-logs.create'))
+            ->post(route('nutrition.meal-logs.store'), $entry)
+            ->assertSessionHasErrors('quantity_g');
+        $this->assertDatabaseCount('meal_logs', 0);
+
+        $meal = $this->makeMealLog($user, $food);
+        $this->from(route('nutrition.meal-logs.edit', $meal))
+            ->put(route('nutrition.meal-logs.update', $meal), $entry)
+            ->assertSessionHasErrors('quantity_g');
+        $this->assertSame('150.0', $meal->fresh()->quantity_g);
+
+        $food->update(['unit' => '100ml']);
+        $entry['quantity_g'] = '200.0';
+        $this->put(route('nutrition.meal-logs.update', $meal), $entry)
+            ->assertSessionHasErrors('quantity_g');
+        $this->assertSame('100g', $meal->fresh()->unit_at_log);
+    }
+
     private function makeFood(array $attributes = []): Food
     {
         return Food::factory()->create(array_merge([

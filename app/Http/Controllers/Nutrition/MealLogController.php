@@ -27,17 +27,12 @@ class MealLogController extends Controller
         // Kiểm tra quyền xem nhật ký.
         Gate::authorize('viewAny', MealLog::class);
 
-        // Lấy ngày người dùng chọn, mặc định là hôm nay.
-        $validated = $request->validate([
-            'date' => ['nullable', 'date_format:Y-m-d'],
-        ]);
-
-        $date = $validated['date']
-            ?? now('Asia/Ho_Chi_Minh')->toDateString();
+        $date = $this->selectedDate($request);
 
         // Chỉ lấy nhật ký của người dùng đang đăng nhập trong ngày đã chọn.
         $mealLogs = $request->user()
             ->mealLogs()
+            ->whereDate('log_date', $date)
             ->with('food')
             ->orderByDesc('log_date')
             ->orderByDesc('created_at')
@@ -50,17 +45,20 @@ class MealLogController extends Controller
             $date
         );
 
+        $targetCalories = $request->user()->healthProfile?->calorieTargetForDisplay();
+
         return view('nutrition.meal-logs.index', compact(
             'mealLogs',
             'date',
-            'nutritionSummary'
+            'nutritionSummary',
+            'targetCalories',
         ));
     }
 
     /**
      * Hiển thị biểu mẫu ghi nhận bữa ăn.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
         // Kiểm tra quyền tạo nhật ký.
         Gate::authorize('create', MealLog::class);
@@ -70,7 +68,9 @@ class MealLogController extends Controller
             ->get();
 
         // Trả danh sách thực phẩm đến biểu mẫu.
-        return view('nutrition.meal-logs.create', compact('foods'));
+        $date = $this->selectedDate($request);
+
+        return view('nutrition.meal-logs.create', compact('foods', 'date'));
     }
 
     /**
@@ -105,28 +105,19 @@ class MealLogController extends Controller
         // Lấy dữ liệu đã được kiểm tra hợp lệ.
         $data = $request->validated();
 
-        // Tìm thực phẩm và kiểm tra thực phẩm vẫn đang hoạt động.
-        $food = Food::where('is_active', true)
-            ->findOrFail($data['food_id']);
+        DB::transaction(function () use ($request, $data, $nutritionService): void {
+            $food = $this->activeFoodForLog($data['food_id']);
+            $snapshot = $this->portionSnapshot($nutritionService, $food, (float) $data['quantity_g']);
 
-        // Tính giá trị dinh dưỡng theo khẩu phần người dùng nhập.
-        $nutritionData = $nutritionService->calculate(
-            $food,
-            (float) $data['quantity_g']
-        );
-
-        // Kết hợp ngày ăn, loại bữa ăn và dữ liệu dinh dưỡng.
-        $mealLogData = array_merge([
-            'log_date' => $data['log_date'],
-            'meal_type' => $data['meal_type'],
-        ], $nutritionData);
-
-        // Lưu nhật ký gắn với tài khoản đang đăng nhập.
-        $request->user()->mealLogs()->create($mealLogData);
+            $request->user()->mealLogs()->create([
+                'log_date' => $data['log_date'],
+                'meal_type' => $data['meal_type'],
+            ] + $snapshot);
+        }, 3);
 
         // Quay lại danh sách và thông báo thành công.
         return redirect()
-            ->route('nutrition.meal-logs.index')
+            ->route('nutrition.meal-logs.index', ['date' => $data['log_date']])
             ->with('success', 'Ghi nhận bữa ăn thành công.');
     }
 
@@ -152,23 +143,36 @@ class MealLogController extends Controller
                 && (float) $mealLog->quantity_g === (float) $data['quantity_g'];
 
             if (! $samePortion) {
-                $food = Food::where('is_active', true)->lockForUpdate()->find($data['food_id']);
-                if ($food === null) {
+                $food = $this->activeFoodForLog($data['food_id']);
+
+                if ((int) $food->id === (int) $mealLog->food_id && $food->unit !== $mealLog->unit_at_log) {
                     throw ValidationException::withMessages([
-                        'food_id' => 'Thực phẩm không tồn tại hoặc đã ngừng sử dụng.',
+                        'quantity_g' => 'Đơn vị của món đã đổi. Giữ khẩu phần cũ hoặc tạo bản ghi mới theo đơn vị mới.',
                     ]);
                 }
 
-                $changes += $nutritionService->calculate($food, (float) $data['quantity_g']);
+                $changes += $this->portionSnapshot($nutritionService, $food, (float) $data['quantity_g']);
             }
 
             $mealLog->update($changes);
-        });
+        }, 3);
 
         // Quay lại danh sách và thông báo thành công.
         return redirect()
-            ->route('nutrition.meal-logs.index')
+            ->route('nutrition.meal-logs.index', ['date' => $data['log_date']])
             ->with('success', 'Cập nhật nhật ký ăn uống thành công.');
+    }
+
+    private function portionSnapshot(NutritionService $nutrition, Food $food, float $quantity): array
+    {
+        $portion = $nutrition->calculate($food, $quantity);
+
+        // Giới hạn của các cột DECIMAL(8,2) và DECIMAL(7,2) trong meal_logs.
+        if ($portion['calories'] > 999999.99 || max($portion['protein'], $portion['carb'], $portion['fat']) > 99999.99) {
+            throw ValidationException::withMessages(['quantity_g' => 'Khẩu phần quá lớn để lưu giá trị dinh dưỡng.']);
+        }
+
+        return $portion;
     }
 
     /**
@@ -183,11 +187,34 @@ class MealLogController extends Controller
         Gate::authorize('delete', $mealLog);
 
         // Xóa nhật ký khỏi cơ sở dữ liệu.
+        $date = $mealLog->log_date->toDateString();
         $mealLog->delete();
 
         // Quay lại danh sách và thông báo thành công.
         return redirect()
-            ->route('nutrition.meal-logs.index')
+            ->route('nutrition.meal-logs.index', ['date' => $date])
             ->with('success', 'Xóa nhật ký ăn uống thành công.');
+    }
+
+    private function activeFoodForLog(int $id): Food
+    {
+        $food = Food::query()->where('is_active', true)->lockForUpdate()->find($id);
+
+        if ($food === null) {
+            throw ValidationException::withMessages([
+                'food_id' => 'Thực phẩm không tồn tại hoặc đã ngừng sử dụng.',
+            ]);
+        }
+
+        return $food;
+    }
+
+    private function selectedDate(Request $request): string
+    {
+        return $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1000-01-01', 'before_or_equal:today'],
+        ], [
+            'date.*' => 'Vui lòng chọn một ngày hợp lệ, không nằm trong tương lai.',
+        ])['date'] ?? today()->toDateString();
     }
 }

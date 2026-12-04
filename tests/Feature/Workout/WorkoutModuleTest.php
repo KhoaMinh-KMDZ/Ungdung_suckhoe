@@ -57,6 +57,7 @@ class WorkoutModuleTest extends TestCase
         $this->get(route('dashboard'))
             ->assertOk()
             ->assertViewHas('caloriesBurnedToday', 120.0)
+            ->assertViewHas('burnedChartData', [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 120.0])
             ->assertSee('Calo đốt từ tập luyện hôm nay:');
 
         $this->actingAs($other)
